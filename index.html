@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s2 .msg{font-size:32px;text-align:center}
 </style>
 <section class="scr" id="s2">
-<div class="cam"><video id="vid" playsinline muted autoplay></video><div id="cd"></div><div id="flash"></div></div>
+<div class="cam"><video id="vid" playsinline muted autoplay></video><canvas id="demo" width="1070" height="1280" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas><div id="cd"></div><div id="flash"></div></div>
 <div class="side"><div id="cnt">1<small>/8</small></div><div class="msg" id="smsg">준비!</div><div id="shots"></div></div>
 </section>
 
@@ -330,15 +330,26 @@ $('go').onclick=async()=>{
   await $('vid').play().catch(()=>{});
   shoot();
 };
-function camErr(t){const e=$('err');e.textContent=t;e.style.display='block'}
+function camErr(t){const e=$('err');e.innerHTML='';const p=document.createElement('div');p.textContent=t;e.appendChild(p);
+  const b=document.createElement('button');b.type='button';b.className='btn grn';b.style.marginTop='12px';b.textContent='카메라 없이 미리보기';b.onclick=startDemo;e.appendChild(b);e.style.display='block'}
+let demo=false,demoT=0,demoShot=0;
+const DEMO=[['santa','#FCE4DC'],['rudolph','#F6E2CC'],['snowman','#DCEAF5'],['penguin','#E3F1E8']];
+async function startDemo(){demo=true;$('err').style.display='none';$('vid').style.display='none';$('demo').style.display='block';
+  const ims=await Promise.all(DEMO.map(d=>img(svgUrl(svgOf(200,C[d[0]])))));const c=$('demo'),x=c.getContext('2d');
+  (function loop(){if(!demo)return;demoT+=1;const [k,bg]=DEMO[demoShot%4],im=ims[demoShot%4];x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);
+    x.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<30;i++){x.beginPath();x.arc((i*137)%1070,((i*91)+demoT*3)%1280,8+(i%4)*3,0,7);x.fill()}
+    const sz=620+Math.sin(demoT/12)*30;if(im){x.save();x.translate(535,610);x.rotate(Math.sin(demoT/18)*.12);x.drawImage(im,-sz/2,-sz/2,sz,sz);x.restore()}
+    x.fillStyle='#7A4A35';x.font='700 90px Dongle, Jua, sans-serif';x.textAlign='center';x.fillText('미리보기 샘플 '+(demoShot+1),535,1150);requestAnimationFrame(loop)})();
+  shoot()}
 async function shoot(){
   st.shots=[];st.picked=[];$('shots').innerHTML='';show('s2');
   const v=$('vid');for(let i=0;i<8;i++){
     $('cnt').innerHTML=(i+1)+'<small>/8</small>';$('smsg').textContent=i===0?'준비!':'포즈 바꿔요!';
     for(let s=st.sec;s>0;s--){const cd=$('cd');cd.textContent=s;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');beep(s===1?1046:784,.15);await wait(1000)}
     $('cd').textContent='';shutter();
-    const c=document.createElement('canvas');c.width=1070;c.height=1280;const x=c.getContext('2d'),vw=v.videoWidth||1280,vh=v.videoHeight||720,ar=c.width/c.height;
-    let sw=vw,sh=vw/ar;if(sh>vh){sh=vh;sw=vh*ar}x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height);
+    const c=document.createElement('canvas');c.width=1070;c.height=1280;const x=c.getContext('2d');
+    if(demo){x.drawImage($('demo'),0,0);demoShot++}else{const vw=v.videoWidth||1280,vh=v.videoHeight||720,ar=c.width/c.height;
+    let sw=vw,sh=vw/ar;if(sh>vh){sh=vh;sw=vh*ar}x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height)}
     st.shots.push(c);const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
     const d=document.createElement('div');d.style.backgroundImage='url('+c.toDataURL('image/jpeg',.6)+')';$('shots').appendChild(d);
     await wait(900);
