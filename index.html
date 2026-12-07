@@ -288,6 +288,7 @@ function doodleText(c,t,cx,cy,size,max){c.font='700 '+Math.round(size*1.45)+'px 
 function pill(c,t,x,y,align){c.font='700 48px Dongle, Jua, sans-serif';const w=c.measureText(t).width+44;const x0=align==='right'?x-w:x-w/2;rr(c,x0,y-28,w,56,28);c.fillStyle='#fff';c.fill();c.lineWidth=4;c.strokeStyle='#2B2B2B';c.stroke();c.fillStyle='#2B2B2B';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x0+w/2,y+2)}
 const ROW=['rudolph','tree','santa','snowman','penguin'];
 const charRow=(y,s)=>ROW.map((k,i)=>dch(k,110+i*200,y+(i%2?10:0),s)).join('');
+function garland(){let o='';for(const [x0,x1] of [[20,520],[680,1180]]){let d='M'+x0+' 70';const n=5,st=(x1-x0)/n;for(let i=0;i<n;i++){d+=' Q'+(x0+st*i+st/2)+' 118 '+(x0+st*(i+1))+' 70'}o+='<path d="'+d+'" fill="none" stroke="#E8574D" stroke-width="6" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 14" stroke-linecap="round"/>';for(let i=0;i<=n;i++){const x=x0+st*i;o+='<circle cx="'+x+'" cy="70" r="9" fill="'+(i%2?'#2E8B57':'#E03A2F')+'"/><circle cx="'+(x-3)+'" cy="67" r="3" fill="#fff" opacity=".7"/>'}for(let i=0;i<n;i++){const x=x0+st*i+st/2;o+='<path d="M'+x+' 94l7 8-7 8-7-8z" fill="#F2C14E"/>'}}return o}
 const plates0=c=>SL.map(s=>'<rect x="'+(s.x-14)+'" y="'+(s.y-14)+'" width="'+(s.w+28)+'" height="'+(s.h+28)+'" rx="34" fill="'+c+'"/>').join('');
 function wave(y,amp,step,fill,down){let d='M0 '+(down?0:H)+' V'+y;for(let x=0;x<W;x+=step)d+=' Q'+(x+step/2)+' '+(y+amp)+' '+(x+step)+' '+y;d+=' V'+(down?0:H)+' Z';return '<path d="'+d+'" fill="'+fill+'"/>'}
 function lights(y){let o='<path d="M-10 '+y+' Q150 '+(y+60)+' 300 '+y+' T600 '+y+' T900 '+y+' T1210 '+y+'" fill="none" stroke="#1D3B2A" stroke-width="5"/>';const cs=['#E53935','#F2C14E','#4FC3F7','#66BB6A','#EC407A'];
@@ -312,8 +313,8 @@ const THEMES={
   bg:'<rect width="1200" height="1800" fill="#22355E"/>'+dots(140,5,'rgba(255,255,255,.75)',3,9)+'<circle cx="1080" cy="96" r="50" fill="#FFE9A8"/><circle cx="1104" cy="80" r="46" fill="#22355E"/>'+sti('star',120,40,.6)+sti('star',300,70,.4)+sti('star',860,50,.5)+plates0('#fff')+wave(1768,-22,150,'#fff')+ch('snowman',56,1574,.74)+ch('penguin',996,1580,.74),
   over:snowCaps()},
  pink:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'핑크 캔디',t1:'#D7362C',st1:'#FFFFFF',t2:'#9A4A5A',
-  bg:'<defs><pattern id="pc" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="56" height="56" fill="#fff"/><rect width="28" height="56" fill="#E8574D"/></pattern></defs><rect width="1200" height="1800" fill="#F8D3DC"/>'+dots(80,51,'rgba(255,255,255,.8)',4,10)+''+plates0('#fff')+sti('ginger',60,1590,1.45)+sti('cane',1010,1590,1.45,-10),
-  over:sti('bell',22,128,.8,-14)+sti('heart',1106,140,.6,12)},
+  bg:'<defs><pattern id="pc" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="56" height="56" fill="#fff"/><rect width="28" height="56" fill="#E8574D"/></pattern></defs><rect width="1200" height="1800" fill="#F8D3DC"/>'+dots(80,51,'rgba(255,255,255,.8)',4,10)+garland()+sti('wreath',528,8,1.44)+plates0('#fff')+sti('ginger',60,1590,1.45)+sti('cane',1010,1590,1.45,-10),
+  over:''},
  burgundy:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'버건디 골드',t1:'#F6D27A',st1:'#5A1420',t2:'#F6E7C8',
   bg:'<rect width="1200" height="1800" fill="#7A1F2B"/>'+dots(90,81,'rgba(246,210,122,.55)',3,8)+sti('star',40,40,.6,-10)+sti('star',1090,50,.7,12)+sti('star',560,30,.45)+plates0('#FFF4E0')+ch('santa',56,1580,.74)+ch('tree',996,1580,.74),
   over:sti('sparkle',1100,820,.7)+sti('sparkle',20,1450,.6)},
