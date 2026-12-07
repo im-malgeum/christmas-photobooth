@@ -84,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <!-- 3. 고르기 -->
 <style>
-#s3,#s4{background:var(--bg)}
+#s3,#s35,#s4{background:var(--bg)}
 .left{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;background:repeating-linear-gradient(135deg,transparent 0 22px,#FBEDE5 22px 44px)}
 .left canvas.prev{height:calc(100vh - 40px);max-width:100%;aspect-ratio:2/3;border-radius:6px;box-shadow:0 16px 36px rgba(90,40,20,.25);background:#fff}
 .right{width:min(46vw,560px);background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:22px;gap:14px}
@@ -105,7 +105,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <h2>마음에 드는 사진 <b>4장</b>을 골라요</h2>
 <div id="pick"></div>
 <div class="acts"><button class="btn" id="shuffle" type="button">자리 섞기</button><button class="btn" id="retake" type="button">다시 찍기</button></div>
-<button class="btn pri" id="toDeco" type="button" disabled>꾸미러 가기</button>
+<button class="btn pri" id="toDeco" type="button" disabled>프레임 고르러 가기</button>
+</div>
+</section>
+
+<!-- 3.5 프레임 고르기 -->
+<section class="scr" id="s35">
+<div class="left"><canvas class="prev" id="pv35" width="1200" height="1800"></canvas></div>
+<div class="right">
+<h2>마음에 드는 <b>프레임</b>을 골라요</h2>
+<div class="frames" id="frames" style="flex:1;overflow:auto;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+<div class="acts"><button class="btn" id="shuffle2" type="button">자리 섞기</button><button class="btn" id="backPick" type="button">다시 고르기</button></div>
+<button class="btn pri" id="toDeco2" type="button">꾸미러 가기</button>
 </div>
 </section>
 
@@ -150,25 +161,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <section class="scr" id="s4">
 <div id="stageBox"><div id="stage"><canvas id="fc" width="1200" height="1800"></canvas><canvas id="pc" width="1200" height="1800"></canvas><div id="stl"></div></div></div>
 <div class="right">
-<div class="tabs" role="tablist">
-<button class="tab" role="tab" aria-selected="true" data-p="pf" type="button">프레임</button>
-<button class="tab" role="tab" aria-selected="false" data-p="ps" type="button">스티커</button>
+<h2 style="margin:0">스티커랑 그림으로 꾸며요</h2><p class="hint" style="margin:-6px 0 0">안 꾸미고 바로 넘어가도 괜찮아요!</p>
+<div class="tabs" role="tablist" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<button class="tab" role="tab" aria-selected="true" data-p="ps" type="button">스티커</button>
 <button class="tab" role="tab" aria-selected="false" data-p="pp" type="button">그리기</button>
 </div>
-<div class="pane on" id="pf">
-<div class="frames" id="frames"></div>
-<div class="lab">큰 글씨</div><input class="inp" id="t1" maxlength="22" value="Merry Christmas">
-<div class="lab">작은 글씨</div><input class="inp" id="t2" maxlength="28" value="2026.12.23 원주삼성어린이집">
-<div class="acts" style="margin-top:12px"><button class="btn" id="shuffle2" type="button">사진 자리 섞기</button></div>
-</div>
-<div class="pane" id="ps"><div id="stk"></div><p class="hint">누르면 사진 가운데에 붙어요. 끌어서 옮기고, 초록 동그라미나 두 손가락으로 크기와 방향을 바꿔요.</p></div>
+<div class="pane on" id="ps"><div id="stk"></div><p class="hint">누르면 사진 가운데에 붙어요. 끌어서 옮기고, 초록 동그라미나 두 손가락으로 크기와 방향을 바꿔요.</p></div>
 <div class="pane" id="pp">
 <div class="pens" id="pens"></div>
 <div class="lab">굵기</div><div class="chips" id="sizes"></div>
 <button class="btn" id="clrpen" type="button" style="margin-top:14px;width:100%">그림 다 지우기</button>
 <p class="hint">이 탭이 열려 있을 때 사진 위에 손가락으로 그려요.</p>
 </div>
-<div class="bar"><button class="btn" id="undo" type="button" aria-label="되돌리기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button><button class="btn pri" id="done" type="button">완성!</button></div>
+<div class="bar"><button class="btn" id="undo" type="button" aria-label="되돌리기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button><button class="btn pri" id="done" type="button">다음으로</button></div>
 </div>
 </section>
 
@@ -313,7 +318,8 @@ async function renderFrame(c,theme,photos,t1,t2){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'pf',pen:'#FFFFFF',pw:14,k:1,sel:null};
+const T1='Merry Christmas',T2='2026.12.23 원주삼성어린이집';
+const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'ps',pen:'#FFFFFF',pw:14,k:1,sel:null};
 let stream=null,actx=null,uid=0;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='s4')requestAnimationFrame(fitStage)}
 $('startChars').innerHTML=svgOf(200,C.rudolph)+svgOf(200,C.santa)+svgOf(200,C.snowman);
@@ -371,24 +377,26 @@ $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
   if(k>=0)st.picked.splice(k,1);else if(st.picked.length<4)st.picked.push(i);updPick()};
 function updPick(){$('pick').querySelectorAll('button').forEach(b=>{const k=st.picked.indexOf(+b.dataset.i);b.setAttribute('aria-pressed',k>=0);b.querySelector('span').textContent=k>=0?k+1:''});
   $('toDeco').disabled=st.picked.length!==4;$('shuffle').disabled=st.picked.length!==4;
-  renderFrame($('pv3').getContext('2d'),st.theme,placed(),$('t1').value,$('t2').value)}
+  renderFrame($('pv3').getContext('2d'),st.theme,placed(),T1,T2)}
 $('shuffle').onclick=()=>{shuffle();updPick()};
 $('retake').onclick=()=>shoot();
-$('toDeco').onclick=()=>{show('s4');redraw()};
+$('toDeco').onclick=()=>{show('s35');drawSel()};
 
 /* ---------- decorate ---------- */
 const fc=$('fc'),pc=$('pc'),fx=fc.getContext('2d'),px=pc.getContext('2d'),stage=$('stage'),box=$('stageBox'),stl=$('stl');
-function redraw(){renderFrame(fx,st.theme,placed(),$('t1').value,$('t2').value);drawPen(px,true)}
+function redraw(){renderFrame(fx,st.theme,placed(),T1,T2);drawPen(px,true)}
 function drawPen(c,clear){if(clear)c.clearRect(0,0,W,H);c.save();c.lineCap='round';c.lineJoin='round';
   for(const s of st.strokes){c.strokeStyle=s.c;c.lineWidth=s.w;c.beginPath();s.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(s.p.length===1)c.lineTo(s.p[0][0]+.1,s.p[0][1]);c.stroke()}c.restore()}
 function fitStage(){const bw=box.clientWidth-40,bh=box.clientHeight-40;if(bw<=0)return;const k=Math.min(bw/W,bh/H);st.k=k;
   stage.style.transform='translate('+((box.clientWidth-W*k)/2)+'px,'+((box.clientHeight-H*k)/2)+'px) scale('+k+')';st.stickers.forEach(place)}
 const ro=new ResizeObserver(fitStage);ro.observe(box);
 $('frames').innerHTML=Object.entries(THEMES).map(([k,t])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===st.theme)+'"><img alt="" data-th="'+k+'"><span>'+t.name+'</span></button>').join('');
-(async()=>{try{await Promise.all([document.fonts.load('100px "Cherry Bomb One"'),document.fonts.load('40px Jua')])}catch(e){}for(const k of Object.keys(THEMES)){const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(c.getContext('2d'),k,[],'Merry Christmas','');document.querySelector('img[data-th="'+k+'"]').src=c.toDataURL('image/jpeg',.6)}})();
-$('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.k;$('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));redraw()};
-for(const id of ['t1','t2'])$(id).addEventListener('input',redraw);
-$('shuffle2').onclick=()=>{shuffle();redraw()};
+(async()=>{try{await Promise.all([document.fonts.load('100px "Cherry Bomb One"'),document.fonts.load('40px Jua')])}catch(e){}for(const k of Object.keys(THEMES)){const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(c.getContext('2d'),k,[],T1,T2);document.querySelector('img[data-th="'+k+'"]').src=c.toDataURL('image/jpeg',.6)}})();
+$('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.k;$('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawSel()};
+$('shuffle2').onclick=()=>{shuffle();drawSel()};
+function drawSel(){renderFrame($('pv35').getContext('2d'),st.theme,placed(),T1,T2)}
+$('backPick').onclick=()=>show('s3');
+$('toDeco2').onclick=()=>{show('s4');redraw()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.p;document.querySelectorAll('.tab').forEach(o=>o.setAttribute('aria-selected',o===b));
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===st.tab));stl.style.pointerEvents=st.tab==='pp'?'none':'';select(null)});
 $('stk').innerHTML=ST.map(s=>'<button type="button" data-k="'+s[0]+'" aria-label="'+s[0]+' 스티커">'+stSvg(s[0])+'</button>').join('');
@@ -429,7 +437,7 @@ stage.addEventListener('pointerup',()=>stroke=null);
 /* ---------- finish ---------- */
 let finalBlob=null,finalUrl=null;
 $('done').onclick=async()=>{select(null);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  await renderFrame(x,st.theme,placed(),$('t1').value,$('t2').value);
+  await renderFrame(x,st.theme,placed(),T1,T2);
   for(const s of st.stickers){const im=await img(svgUrl(stSvg(s.k)));if(!im)continue;x.save();x.translate(s.x,s.y);x.rotate(s.r);x.scale(s.s,s.s);x.drawImage(im,-130,-130,260,260);x.restore()}
   drawPen(x,false);finalBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(finalUrl)URL.revokeObjectURL(finalUrl);finalUrl=URL.createObjectURL(finalBlob);$('final').src=finalUrl;$('saved').textContent='';show('s5')};
 async function upload(blob){
@@ -453,8 +461,8 @@ $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
 $('back').onclick=()=>show('s4');
 function goHome(){qrUrl=null;st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
-  $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=pf]').click();show('s1')}
-document.fonts&&document.fonts.ready.then(()=>{if($('s3').classList.contains('on'))updPick();if($('s4').classList.contains('on'))redraw()});
+  $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=ps]').click();show('s1')}
+document.fonts&&document.fonts.ready.then(()=>{if($('s3').classList.contains('on'))updPick();if($('s4').classList.contains('on'))redraw();if($('s35').classList.contains('on'))drawSel()});
 }
 </script>
 </body>
