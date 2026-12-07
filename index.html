@@ -246,7 +246,7 @@ const ST = [
 ];
 const STM = Object.fromEntries(ST.map(s=>[s[0],s]));
 const svgOf = (vb,body,w,h) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(w||vb)+' '+(h||vb)+'">'+body+'</svg>';
-const stSvg = k => svgOf(STM[k][1],'<g stroke="#2B2B2B" stroke-width="'+(STM[k][1]>100?4.5:2.6)+'" stroke-linejoin="round" stroke-linecap="round">'+STM[k][2].replace(/stroke="#(EADCCD|E5D6C6|D3E1EA|D99A1E|F1C9C4)"/g,'stroke="#2B2B2B"').replace(/<text /g,'<text stroke="none" ')+'</g>');
+const stSvg = k => svgOf(STM[k][1],STM[k][2]);
 
 /* ---------- frames (1200 x 1800) ---------- */
 const W=1200,H=1800;
@@ -275,19 +275,19 @@ function lights(y){let o='<path d="M-10 '+y+' Q150 '+(y+60)+' 300 '+y+' T600 '+y
   for(let i=0;i<16;i++){const x=40+i*75,yy=y+Math.sin((x/300)*Math.PI)*30+12;o+='<g transform="translate('+x+' '+yy+') rotate('+(i%2?12:-12)+')"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#5B5B5B"/><ellipse cx="0" cy="22" rx="14" ry="20" fill="'+cs[i%5]+'"/><ellipse cx="-4" cy="16" rx="4" ry="7" fill="#fff" opacity=".5"/></g>'}return o}
 function snowCaps(){return SL.map((s,i)=>{let d='M'+(s.x-14)+' '+(s.y+6)+' Q'+(s.x-14)+' '+(s.y-26)+' '+(s.x+40)+' '+(s.y-22);const n=6,st=(s.w+28)/n;for(let k=0;k<n;k++){const x0=s.x-14+k*st;d+=' Q'+(x0+st/2)+' '+(s.y-40-(k%2)*8)+' '+(x0+st)+' '+(s.y-22)}
   d+=' Q'+(s.x+s.w+14)+' '+(s.y-26)+' '+(s.x+s.w+14)+' '+(s.y+6);for(let k=n;k>0;k--){const x0=s.x-14+k*st;d+=' Q'+(x0-st/2)+' '+(s.y+(k%2?26:14))+' '+(x0-st)+' '+(s.y+6)}return '<path d="'+d+'Z" fill="#fff"/>'}).join('')}
-function classicText(c,t1,t2){const th=this;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font='700 128px Dongle, Jua, sans-serif';fitFont(c,t1,520);c.lineWidth=16;c.strokeStyle=th.st1;c.strokeText(t1,600,1598);c.fillStyle=th.t1;c.fillText(t1,600,1598);if(t2){c.font='700 56px Dongle, Jua, sans-serif';fitFont(c,t2,520);c.fillStyle=th.t2;c.fillText(t2,600,1690)}}
+function classicText(c,t1,t2){const th=this;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font='92px "Bagel Fat One", Jua, sans-serif';fitFont(c,t1,640);c.lineWidth=14;c.strokeStyle=th.st1;c.strokeText(t1,600,1612);c.fillStyle=th.t1;c.fillText(t1,600,1612);if(t2){c.font='40px Jua, sans-serif';fitFont(c,t2,640);c.fillStyle=th.t2;c.fillText(t2,600,1702)}}
 const THEMES={
  santa:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'산타 할아버지',t1:'#FFFFFF',st1:'#A8251E',t2:'#FFE2A8',
-  bg:'<rect width="1200" height="1800" fill="#E8453C"/>'+dots(70,3,'rgba(255,255,255,.22)',6,16)+wave(70,34,80,'#fff',true)+plates0('#fff')+'<rect x="0" y="1736" width="1200" height="64" fill="#2B2B2B"/><rect x="530" y="1722" width="140" height="92" rx="12" fill="none" stroke="#F2C14E" stroke-width="14"/>'+ch('santa',36,1490,1.42)+ch('gifts',880,1500,1.4),
+  bg:'<rect width="1200" height="1800" fill="#E8453C"/>'+dots(70,3,'rgba(255,255,255,.22)',6,16)+wave(70,34,80,'#fff',true)+plates0('#fff')+''+ch('santa',56,1580,.74)+ch('tree',996,1580,.74),
   over:sti('hat',8,108,1.5,-18)+sti('star',1090,120,.8,12)},
  rudolph:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'산타랑 루돌프',t1:'#D7362C',st1:'#FFFFFF',t2:'#7A4A35',
-  bg:'<rect width="1200" height="1800" fill="#F6E2CC"/>'+dots(80,11,'rgba(168,107,69,.16)',5,12)+lights(40)+plates0('#fff')+ch('rudolph',30,1500,1.42)+ch('santa',886,1500,1.42),
+  bg:'<rect width="1200" height="1800" fill="#F6E2CC"/>'+dots(80,11,'rgba(168,107,69,.16)',5,12)+lights(40)+plates0('#fff')+ch('rudolph',56,1584,.74)+ch('santa',996,1584,.74),
   over:sti('holly',1080,150,1.1,20)+sti('holly',20,150,1.1,-20)},
  snow:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'눈사람 겨울밤',t1:'#FFFFFF',st1:'#22355E',t2:'#F2C66D',
-  bg:'<rect width="1200" height="1800" fill="#22355E"/>'+dots(140,5,'rgba(255,255,255,.75)',3,9)+'<circle cx="1080" cy="96" r="50" fill="#FFE9A8"/><circle cx="1104" cy="80" r="46" fill="#22355E"/>'+sti('star',120,40,.6)+sti('star',300,70,.4)+sti('star',860,50,.5)+plates0('#fff')+wave(1768,-22,150,'#fff')+ch('snowman',34,1500,1.42)+ch('penguin',880,1500,1.42),
+  bg:'<rect width="1200" height="1800" fill="#22355E"/>'+dots(140,5,'rgba(255,255,255,.75)',3,9)+'<circle cx="1080" cy="96" r="50" fill="#FFE9A8"/><circle cx="1104" cy="80" r="46" fill="#22355E"/>'+sti('star',120,40,.6)+sti('star',300,70,.4)+sti('star',860,50,.5)+plates0('#fff')+wave(1768,-22,150,'#fff')+ch('snowman',56,1574,.74)+ch('penguin',996,1580,.74),
   over:snowCaps()},
  tree:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'트리 & 선물',t1:'#FFFFFF',st1:'#164A33',t2:'#F2C66D',
-  bg:'<defs><pattern id="cs" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#fff"/><rect width="30" height="60" fill="#E03A2F"/></pattern></defs><rect width="1200" height="1800" fill="url(#cs)"/><rect x="26" y="26" width="1148" height="1748" rx="30" fill="#2E7D55"/>'+dots(60,9,'rgba(255,255,255,.18)',5,12)+lights(52)+plates0('#fff')+'<circle cx="182" cy="1650" r="132" fill="rgba(255,255,255,.2)"/>'+ch('tree',40,1496,1.42)+ch('gifts',876,1504,1.4),
+  bg:'<defs><pattern id="cs" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#fff"/><rect width="30" height="60" fill="#E03A2F"/></pattern></defs><rect width="1200" height="1800" fill="url(#cs)"/><rect x="26" y="26" width="1148" height="1748" rx="30" fill="#2E7D55"/>'+dots(60,9,'rgba(255,255,255,.18)',5,12)+lights(52)+plates0('#fff')+ch('tree',56,1580,.74)+ch('snowman',996,1574,.74),
   over:sti('ball',1080,140,.9,10)+sti('bell',30,130,.9,-12)}
 };
 const imgs={};
@@ -310,7 +310,7 @@ const $=id=>document.getElementById(id);
 const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'pf',pen:'#FFFFFF',pw:14,k:1,sel:null};
 let stream=null,actx=null,uid=0;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='s4')requestAnimationFrame(fitStage)}
-$('startChars').innerHTML=svgOf(200,doodle(C.rudolph))+svgOf(200,doodle(C.santa))+svgOf(200,doodle(C.snowman));
+$('startChars').innerHTML=svgOf(200,C.rudolph)+svgOf(200,C.santa)+svgOf(200,C.snowman);
 
 /* ---------- sound ---------- */
 function beep(f,d,v){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(v||.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}
