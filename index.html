@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#D7362C">
 <title>산타 포토부스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gaegu:wght@700&family=Jua&family=Playfair+Display:ital,wght@0,800;1,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 오락실 인생네컷 기계의 크리스마스 버전, 아이들이 바로 누를 수 있게 크고 둥글게
    IDEA: 시작 → 8번 촬영 → 4장 고르기 → 꾸미기 → 완성, 기계처럼 한 화면씩
@@ -155,7 +155,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </div>
 <div class="pane on" id="pf">
 <div class="frames" id="frames"></div>
-<div class="lab">큰 글씨</div><input class="inp" id="t1" maxlength="22" value="Merry Christmas">
+<div class="lab">큰 글씨</div><input class="inp" id="t1" maxlength="22" value="행복한 크리스마스">
 <div class="lab">작은 글씨</div><input class="inp" id="t2" maxlength="28" value="2026.12.23 원주삼성어린이집">
 <div class="acts" style="margin-top:12px"><button class="btn" id="shuffle2" type="button">사진 자리 섞기</button></div>
 </div>
@@ -230,51 +230,65 @@ const stSvg = k => svgOf(STM[k][1],STM[k][2]);
 /* ---------- frames (1200 x 1800) ---------- */
 const W=1200,H=1800;
 const SL=[{x:50,y:190,w:535,h:640},{x:615,y:190,w:535,h:640},{x:50,y:860,w:535,h:640},{x:615,y:860,w:535,h:640}];
+const SLI=[{x:60,y:330,w:520,h:620},{x:620,y:90,w:520,h:620},{x:60,y:980,w:520,h:620},{x:620,y:740,w:520,h:620}];
 function rnd(seed){let s=seed;return()=>((s=(s*9301+49297)%233280)/233280)}
 function dots(n,seed,fill,rmin,rmax){const r=rnd(seed);let o='';for(let i=0;i<n;i++)o+='<circle cx="'+(r()*W|0)+'" cy="'+(r()*H|0)+'" r="'+(rmin+r()*(rmax-rmin)).toFixed(1)+'" fill="'+fill+'"/>';return o}
-const plates=c=>SL.map(s=>'<rect x="'+(s.x-14)+'" y="'+(s.y-14)+'" width="'+(s.w+28)+'" height="'+(s.h+28)+'" rx="34" fill="'+c+'"/>').join('');
 const ch=(k,x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+C[k]+'</g>';
 const sti=(k,x,y,s,r)=>'<g transform="translate('+x+' '+y+') rotate('+(r||0)+') scale('+s+')">'+STM[k][2]+'</g>';
-function wave(y,amp,step,fill,down){let d='M0 '+(down?0:H)+' V'+y;for(let x=0;x<W;x+=step)d+=' Q'+(x+step/2)+' '+(y+amp)+' '+(x+step)+' '+y;d+=' V'+(down?0:H)+' Z';return '<path d="'+d+'" fill="'+fill+'"/>'}
-function lights(y){let o='<path d="M-10 '+y+' Q150 '+(y+60)+' 300 '+y+' T600 '+y+' T900 '+y+' T1210 '+y+'" fill="none" stroke="#1D3B2A" stroke-width="5"/>';const cs=['#E53935','#F2C14E','#4FC3F7','#66BB6A','#EC407A'];
-  for(let i=0;i<16;i++){const x=40+i*75,yy=y+Math.sin((x/300)*Math.PI)*30+12;o+='<g transform="translate('+x+' '+yy+') rotate('+(i%2?12:-12)+')"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#5B5B5B"/><ellipse cx="0" cy="22" rx="14" ry="20" fill="'+cs[i%5]+'"/><ellipse cx="-4" cy="16" rx="4" ry="7" fill="#fff" opacity=".5"/></g>'}return o}
-function snowCaps(){return SL.map((s,i)=>{let d='M'+(s.x-14)+' '+(s.y+6)+' Q'+(s.x-14)+' '+(s.y-26)+' '+(s.x+40)+' '+(s.y-22);const n=6,st=(s.w+28)/n;for(let k=0;k<n;k++){const x0=s.x-14+k*st;d+=' Q'+(x0+st/2)+' '+(s.y-40-(k%2)*8)+' '+(x0+st)+' '+(s.y-22)}
-  d+=' Q'+(s.x+s.w+14)+' '+(s.y-26)+' '+(s.x+s.w+14)+' '+(s.y+6);for(let k=n;k>0;k--){const x0=s.x-14+k*st;d+=' Q'+(x0-st/2)+' '+(s.y+(k%2?26:14))+' '+(x0-st)+' '+(s.y+6)}return '<path d="'+d+'Z" fill="#fff"/>'}).join('')}
+const doodle=s=>'<g stroke="#2B2B2B" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">'+s.replace(/stroke="#(EADCCD|E5D6C6|D3E1EA|D99A1E|F1C9C4)"/g,'stroke="#2B2B2B"')+'</g>';
+const dch=(k,x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+doodle(C[k])+'</g>';
+const plates=(sl,fill,stroke,pad,rx)=>sl.map(s=>'<rect x="'+(s.x-pad)+'" y="'+(s.y-pad)+'" width="'+(s.w+pad*2)+'" height="'+(s.h+pad*2)+'" rx="'+rx+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="5"':'')+'/>').join('');
+const stripes=(a,b)=>'<defs><pattern id="sp" width="110" height="110" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="110" height="110" fill="'+a+'"/><rect width="55" height="110" fill="'+b+'"/></pattern></defs><rect width="1200" height="1800" fill="url(#sp)"/>';
+function sparkle(x,y,s,f){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0-20C2-6 6-2 20 0C6 2 2 6 0 20C-2 6-6 2-20 0C-6-2-2-6 0-20Z" fill="'+f+'" stroke="#2B2B2B" stroke-width="3"/>'}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fitFont(c,t,max){const m=c.measureText(t).width;if(m>max){const s=parseFloat(c.font);c.font=c.font.replace(/^(italic )?\d+(\.\d+)?px/,(a,it)=>(it||'')+Math.floor(s*max/m)+'px')}}
+function doodleText(c,t,cx,cy,size,max){c.font='700 '+size+'px Gaegu, Jua, sans-serif';fitFont(c,t,max);const cols=['#E53935','#2E9E4F','#F6C343','#E53935','#2E9E4F','#4FA3E0'];
+  const chars=[...t],ws=chars.map(ch=>c.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0);let x=cx-tot/2;c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';
+  chars.forEach((ch,i)=>{const y=cy+(i%2?-6:6);c.lineWidth=14;c.strokeStyle='#fff';c.strokeText(ch,x,y);c.lineWidth=7;c.strokeStyle='#2B2B2B';c.strokeText(ch,x,y);c.fillStyle=ch.trim()?cols[i%cols.length]:'#000';c.fillText(ch,x,y);x+=ws[i]})}
+function pill(c,t,x,y,align){c.font='32px Jua, sans-serif';const w=c.measureText(t).width+40;const x0=align==='right'?x-w:x-w/2;rr(c,x0,y-28,w,56,28);c.fillStyle='#fff';c.fill();c.lineWidth=4;c.strokeStyle='#2B2B2B';c.stroke();c.fillStyle='#2B2B2B';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x0+w/2,y+2)}
+const ROW=['rudolph','tree','santa','snowman','penguin'];
+const charRow=(y,s)=>ROW.map((k,i)=>dch(k,110+i*200,y+(i%2?10:0),s)).join('');
 const THEMES={
- santa:{name:'산타 할아버지',t1:'#FFFFFF',st1:'#A8251E',t2:'#FFE2A8',
-  bg:'<rect width="1200" height="1800" fill="#E8453C"/>'+dots(70,3,'rgba(255,255,255,.22)',6,16)+wave(70,34,80,'#fff',true)+plates('#fff')+'<rect x="0" y="1736" width="1200" height="64" fill="#2B2B2B"/><rect x="530" y="1722" width="140" height="92" rx="12" fill="none" stroke="#F2C14E" stroke-width="14"/>'+ch('santa',36,1490,1.42)+ch('gifts',880,1500,1.4),
-  over:sti('hat',8,108,1.5,-18)+sti('star',1090,120,.8,12)},
- rudolph:{name:'산타랑 루돌프',t1:'#D7362C',st1:'#FFFFFF',t2:'#7A4A35',
-  bg:'<rect width="1200" height="1800" fill="#F6E2CC"/>'+dots(80,11,'rgba(168,107,69,.16)',5,12)+lights(40)+plates('#fff')+ch('rudolph',30,1500,1.42)+ch('santa',886,1500,1.42),
-  over:sti('holly',1080,150,1.1,20)+sti('holly',20,150,1.1,-20)},
- snow:{name:'눈사람 겨울밤',t1:'#FFFFFF',st1:'#22355E',t2:'#F2C66D',
-  bg:'<rect width="1200" height="1800" fill="#22355E"/>'+dots(140,5,'rgba(255,255,255,.75)',3,9)+'<circle cx="1080" cy="96" r="50" fill="#FFE9A8"/><circle cx="1104" cy="80" r="46" fill="#22355E"/>'+sti('star',120,40,.6)+sti('star',300,70,.4)+sti('star',860,50,.5)+plates('#fff')+wave(1768,-22,150,'#fff')+ch('snowman',34,1500,1.42)+ch('penguin',880,1500,1.42),
-  over:snowCaps()},
- tree:{name:'트리 & 선물',t1:'#FFFFFF',st1:'#164A33',t2:'#F2C66D',
-  bg:'<defs><pattern id="cs" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#fff"/><rect width="30" height="60" fill="#E03A2F"/></pattern></defs><rect width="1200" height="1800" fill="url(#cs)"/><rect x="26" y="26" width="1148" height="1748" rx="30" fill="#2E7D55"/>'+dots(60,9,'rgba(255,255,255,.18)',5,12)+lights(52)+plates('#fff')+'<circle cx="182" cy="1650" r="132" fill="rgba(255,255,255,.2)"/>'+ch('tree',40,1496,1.42)+ch('gifts',876,1504,1.4),
-  over:sti('ball',1080,140,.9,10)+sti('bell',30,130,.9,-12)}
+ doodle:{name:'낙서 스트라이프',slots:SL,radius:8,stroke:'#2B2B2B',ph:'#FFFFFF',
+  bg:stripes('#E53935','#43A047')+plates(SL,'#fff','#2B2B2B',14,18)+'<rect x="30" y="40" width="1140" height="120" rx="60" fill="#fff" stroke="#2B2B2B" stroke-width="5"/>'+charRow(1520,.82)+sparkle(70,1540,1.4,'#F6C343')+sparkle(1130,1560,1.2,'#fff'),
+  over:sparkle(40,200,1.3,'#F6C343')+sparkle(1160,860,1.1,'#fff')+sparkle(600,845,1,'#F6C343'),
+  text(c,t1,t2){doodleText(c,t1,600,100,100,1060);if(t2)pill(c,t2,1150,1752,'right')}},
+ pink:{name:'핑크 눈 낙서',slots:SL,radius:8,stroke:'#2B2B2B',ph:'#FFFFFF',
+  bg:'<rect width="1200" height="1800" fill="#F7B6C8"/>'+dots(120,21,'#fff',5,13)+plates(SL,'#fff','#2B2B2B',14,18)+'<path d="M0 1690 Q300 1640 600 1690 T1200 1680 V1800 H0Z" fill="#fff" stroke="#2B2B2B" stroke-width="5"/>'+charRow(1520,.82),
+  over:sparkle(1150,200,1.3,'#F6C343')+sparkle(50,860,1.1,'#fff')+dch('rudolph',1000,40,.55)+dch('santa',90,40,.55),
+  text(c,t1,t2){doodleText(c,t1,600,100,96,760);if(t2)pill(c,t2,600,1760,'center')}},
+ ivory:{name:'아이보리 클래식',slots:SLI,radius:4,ph:'#556B45',
+  bg:'<rect width="1200" height="1800" fill="#F8F4EA"/>'+dots(40,31,'#D9A93A',3,6)+
+   sti('holly',20,10,1.3,-15)+sti('ball',440,10,.9,8)+sti('star',1110,720,.6,10)+sti('ball',30,1650,.9)+sti('star',560,1700,.6)+sti('holly',940,1680,1.2,10)+sti('cane',1080,1600,1.1,-15)+sti('cane',20,900,1,15)+sti('star',580,960,.5,-10)+sti('ball',1100,1530,.8,-8)+
+   '<g transform="translate(400 150)">'+'<g transform="scale(1.6)">'+STM.ginger[2]+'</g><g transform="translate(18 -42) rotate(-12) scale(1.3)">'+STM.hat[2]+'</g></g>',
+  over:sti('holly',520,300,.9,25)+sti('star',570,1580,.5)+sti('ball',560,690,.7),
+  text(c,t1,t2){const w=t1.trim().split(/\s+/);const a=(w.length>1?w[0]:'').toUpperCase(),b=(w.length>1?w.slice(1).join(' '):t1).toUpperCase();c.textAlign='left';c.textBaseline='alphabetic';
+   c.font='800 50px "Playfair Display", Georgia, serif';c.fillStyle='#2E5E3A';c.fillText(a,70,170);c.font='800 74px "Playfair Display", Georgia, serif';fitFont(c,b,360);c.fillStyle='#C62F28';c.fillText(b,66,250);
+   c.font='italic 500 34px "Playfair Display", Georgia, serif';c.fillStyle='#8A6A3A';c.textAlign='left';c.fillText('May your days be merry and bright,',632,1440);c.fillText('and may all your Christmases be white.',632,1486);
+   if(t2){c.font='30px Jua, sans-serif';c.fillStyle='#2E5E3A';fitFont(c,t2,500);c.fillText(t2,632,1556)}}},
+ green:{name:'초록 산타 도트',slots:SL,radius:6,ph:'#8C857C',
+  bg:'<rect width="1200" height="1800" fill="#2F5D46"/>'+dots(170,41,'rgba(255,255,255,.85)',2.5,5)+ch('santa',60,1560,.62)+ch('santa',230,1640,.48)+ch('santa',930,1570,.55)+ch('santa',1050,1660,.45)+ch('santa',520,30,.5)+ch('santa',20,40,.42)+ch('santa',1080,60,.45),
+  over:SL.map((s,i)=>ch('santa',(i%2?s.x+s.w-70:s.x-40),s.y-40+(i>1?30:0),.5)).join(''),
+  text(c,t1,t2){c.textAlign='center';c.textBaseline='middle';c.font='86px Jua, sans-serif';fitFont(c,t1,560);c.fillStyle='#F6EBD3';c.fillText(t1,600,1610);if(t2){c.font='36px Jua, sans-serif';fitFont(c,t2,560);c.fillStyle='rgba(246,235,211,.8)';c.fillText(t2,600,1690)}}}
 };
 const imgs={};
 function img(src){return imgs[src]||(imgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))}
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 const frameImg=(k,part)=>img(svgUrl(svgOf(0,THEMES[k][part],W,H)));
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function fitFont(c,t,max){const m=c.measureText(t).width;if(m>max){const s=parseFloat(c.font);c.font=c.font.replace(/^\d+(\.\d+)?px/,Math.floor(s*max/m)+'px')}}
 async function renderFrame(c,theme,photos,t1,t2){
   const th=THEMES[theme],[bg,ov]=await Promise.all([frameImg(theme,'bg'),frameImg(theme,'over')]);
-  c.clearRect(0,0,W,H);if(bg)c.drawImage(bg,0,0,W,H);
-  SL.forEach((s,i)=>{rr(c,s.x,s.y,s.w,s.h,22);const p=photos[i];
-    if(p){c.save();c.clip();c.drawImage(p,s.x,s.y,s.w,s.h);c.restore()}
-    else{c.fillStyle='#EFE6E0';c.fill();c.fillStyle='#B9A79C';c.font='40px Jua, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText((i+1)+'',s.x+s.w/2,s.y+s.h/2)}});
+  c.save();c.clearRect(0,0,W,H);if(bg)c.drawImage(bg,0,0,W,H);
+  th.slots.forEach((s,i)=>{rr(c,s.x,s.y,s.w,s.h,th.radius);const p=photos[i];
+    if(p){c.save();c.clip();const sc=Math.max(s.w/p.width,s.h/p.height),w=p.width*sc,h=p.height*sc;c.drawImage(p,s.x+(s.w-w)/2,s.y+(s.h-h)/2,w,h);c.restore()}
+    else{c.fillStyle=th.ph;c.fill()}
+    if(th.stroke){rr(c,s.x,s.y,s.w,s.h,th.radius);c.lineWidth=5;c.strokeStyle=th.stroke;c.stroke()}});
   if(ov)c.drawImage(ov,0,0,W,H);
-  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  c.font='84px "Bagel Fat One", Jua, sans-serif';fitFont(c,t1,520);c.lineWidth=14;c.strokeStyle=th.st1;c.strokeText(t1,600,1600);c.fillStyle=th.t1;c.fillText(t1,600,1600);
-  c.font='38px Jua, sans-serif';fitFont(c,t2,520);c.fillStyle=th.t2;c.fillText(t2,600,1688);
+  th.text(c,t1,t2);c.restore();
 }
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'pf',pen:'#FFFFFF',pw:14,k:1,sel:null};
+const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'doodle',stickers:[],strokes:[],hist:[],tab:'pf',pen:'#FFFFFF',pw:14,k:1,sel:null};
 let stream=null,actx=null,uid=0;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='s4')requestAnimationFrame(fitStage)}
 $('startChars').innerHTML=svgOf(200,C.rudolph)+svgOf(200,C.santa);
@@ -336,7 +350,7 @@ function fitStage(){const bw=box.clientWidth-40,bh=box.clientHeight-40;if(bw<=0)
   stage.style.transform='translate('+((box.clientWidth-W*k)/2)+'px,'+((box.clientHeight-H*k)/2)+'px) scale('+k+')';st.stickers.forEach(place)}
 const ro=new ResizeObserver(fitStage);ro.observe(box);
 $('frames').innerHTML=Object.entries(THEMES).map(([k,t])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===st.theme)+'"><img alt="" data-th="'+k+'"><span>'+t.name+'</span></button>').join('');
-(async()=>{for(const k of Object.keys(THEMES)){const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(c.getContext('2d'),k,[],'Merry Christmas','');document.querySelector('img[data-th="'+k+'"]').src=c.toDataURL('image/jpeg',.6)}})();
+(async()=>{for(const k of Object.keys(THEMES)){const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(c.getContext('2d'),k,[],k==='ivory'?'Merry Christmas':'행복한 크리스마스','');document.querySelector('img[data-th="'+k+'"]').src=c.toDataURL('image/jpeg',.6)}})();
 $('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.k;$('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));redraw()};
 for(const id of ['t1','t2'])$(id).addEventListener('input',redraw);
 $('shuffle2').onclick=()=>{shuffle();redraw()};
@@ -386,8 +400,8 @@ $('done').onclick=async()=>{select(null);const c=document.createElement('canvas'
 $('save').onclick=()=>{if(!finalUrl)return;const d=new Date(),a=document.createElement('a');a.href=finalUrl;a.download='산타포토_'+(d.getMonth()+1)+'월'+d.getDate()+'일_'+d.getHours()+'시'+d.getMinutes()+'분'+d.getSeconds()+'초.jpg';document.body.appendChild(a);a.click();a.remove();$('saved').textContent='저장했어요! 갤러리의 Download 폴더를 확인하세요.'};
 $('print').onclick=()=>{try{window.print()}catch(e){}};
 $('back').onclick=()=>show('s4');
-$('home').onclick=()=>{st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
-  $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=pf]').click();show('s1')};
+$('home').onclick=()=>{st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='doodle';
+  $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='doodle'));document.querySelector('.tab[data-p=pf]').click();show('s1')};
 document.fonts&&document.fonts.ready.then(()=>{if($('s3').classList.contains('on'))updPick();if($('s4').classList.contains('on'))redraw()});
 }
 </script>
