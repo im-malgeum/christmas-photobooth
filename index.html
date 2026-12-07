@@ -295,7 +295,7 @@ function lights(y){let o='<path d="M-10 '+y+' Q150 '+(y+60)+' 300 '+y+' T600 '+y
   for(let i=0;i<16;i++){const x=40+i*75,yy=y+Math.sin((x/300)*Math.PI)*30+12;o+='<g transform="translate('+x+' '+yy+') rotate('+(i%2?12:-12)+')"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#5B5B5B"/><ellipse cx="0" cy="22" rx="14" ry="20" fill="'+cs[i%5]+'"/><ellipse cx="-4" cy="16" rx="4" ry="7" fill="#fff" opacity=".5"/></g>'}return o}
 function snowCaps(){return SL.map((s,i)=>{let d='M'+(s.x-14)+' '+(s.y+6)+' Q'+(s.x-14)+' '+(s.y-26)+' '+(s.x+40)+' '+(s.y-22);const n=6,st=(s.w+28)/n;for(let k=0;k<n;k++){const x0=s.x-14+k*st;d+=' Q'+(x0+st/2)+' '+(s.y-40-(k%2)*8)+' '+(x0+st)+' '+(s.y-22)}
   d+=' Q'+(s.x+s.w+14)+' '+(s.y-26)+' '+(s.x+s.w+14)+' '+(s.y+6);for(let k=n;k>0;k--){const x0=s.x-14+k*st;d+=' Q'+(x0-st/2)+' '+(s.y+(k%2?26:14))+' '+(x0-st)+' '+(s.y+6)}return '<path d="'+d+'Z" fill="#fff"/>'}).join('')}
-function classicText(c,t1,t2){const th=this;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font='100px "Cherry Bomb One", "Bagel Fat One", Jua, sans-serif';fitFont(c,t1,640);c.lineWidth=14;c.strokeStyle=th.st1;const y1=th.t1y||1612,y2=th.t2y||1768;c.strokeText(t1,600,y1);c.fillStyle=th.t1;c.fillText(t1,600,y1);if(t2){c.font='40px Jua, sans-serif';fitFont(c,t2,640);if(th.st2){c.lineWidth=8;c.strokeStyle=th.st2;c.strokeText(t2,600,y2)}c.fillStyle=th.t2;c.fillText(t2,600,y2)}}
+function classicText(c,t1,t2){const th=this;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font='100px "Cherry Bomb One", "Bagel Fat One", Jua, sans-serif';fitFont(c,t1,640);c.lineWidth=14;c.strokeStyle=th.st1;const y1=th.t1y||1612,y2=th.t2y||1768;c.strokeText(t1,600,y1);c.fillStyle=th.t1;c.fillText(t1,600,y1);if(t2){c.font='40px Jua, sans-serif';fitFont(c,t2,640);if(th.st2){c.lineWidth=th.st2w||8;c.strokeStyle=th.st2;c.strokeText(t2,600,y2)}c.fillStyle=th.t2;c.fillText(t2,600,y2)}}
 const THEMES={
  santa:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'산타 할아버지',t1:'#FFFFFF',st1:'#A8251E',t2:'#FFE2A8',
   bg:'<rect width="1200" height="1800" fill="#E8453C"/>'+dots(70,3,'rgba(255,255,255,.22)',6,16)+wave(70,34,80,'#fff',true)+plates0('#fff')+''+ch('santa',56,1580,.74)+ch('tree',996,1580,.74),
@@ -306,10 +306,10 @@ const THEMES={
  white:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'화이트 홀리',t1:'#2E5E3A',st1:'#FFFFFF',t2:'#B0453A',
   bg:'<rect width="1200" height="1800" fill="#FFFCF6"/>'+dots(50,61,'#EBDDC6',3,7)+[0,1,2,3,4,5,6,7].map(i=>sti('holly',20+i*150,46,.95,i%2?12:-12)).join('')+plates0('#F2EADF')+ch('tree',56,1580,.74)+ch('penguin',996,1580,.74),
   over:''},
- check:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'초록 체크',t1:'#1D5C40',st1:'#FFFFFF',t2:'#164A33',st2:'#FFFFFF',
+ check:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'초록 체크',t1:'#1D5C40',st1:'#FFFFFF',t2:'#164A33',st2:'#FFFFFF',st2w:16,
   bg:'<defs><pattern id="gh" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#fff"/><rect width="40" height="80" fill="rgba(46,125,85,.45)"/><rect width="80" height="40" fill="rgba(46,125,85,.45)"/></pattern></defs><rect width="1200" height="1800" fill="url(#gh)"/>'+plates0('#fff')+'<rect x="240" y="1548" width="720" height="128" rx="64" fill="#fff"/>'+ch('santa',36,1580,.74)+ch('snowman',1016,1574,.74),
   over:sti('hat',6,110,1.4,-18)},
- snow:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'눈사람 겨울밤',t1:'#FFFFFF',st1:'#22355E',t2:'#FFFFFF',st2:'#22355E',
+ snow:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'눈사람 겨울밤',t2y:1738,t1:'#FFFFFF',st1:'#22355E',t2:'#FFFFFF',st2:'#22355E',
   bg:'<rect width="1200" height="1800" fill="#22355E"/>'+dots(140,5,'rgba(255,255,255,.75)',3,9)+'<circle cx="1080" cy="96" r="50" fill="#FFE9A8"/><circle cx="1104" cy="80" r="46" fill="#22355E"/>'+sti('star',120,40,.6)+sti('star',300,70,.4)+sti('star',860,50,.5)+plates0('#fff')+wave(1788,-12,150,'#fff')+ch('snowman',56,1574,.74)+ch('penguin',996,1580,.74),
   over:snowCaps()},
  pink:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'핑크 캔디',t1:'#D7362C',st1:'#FFFFFF',t2:'#9A4A5A',
