@@ -288,7 +288,13 @@ const THEMES={
   over:''},
  check:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'초록 체크',t1:'#1D5C40',st1:'#FFFFFF',t2:'#D7362C',
   bg:'<defs><pattern id="gh" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#fff"/><rect width="40" height="80" fill="rgba(46,125,85,.45)"/><rect width="80" height="40" fill="rgba(46,125,85,.45)"/></pattern></defs><rect width="1200" height="1800" fill="url(#gh)"/>'+plates0('#fff')+'<rect x="190" y="1540" width="820" height="220" rx="50" fill="#fff"/>'+ch('santa',36,1580,.74)+ch('snowman',1016,1574,.74),
-  over:sti('hat',6,110,1.4,-18)}
+  over:sti('hat',6,110,1.4,-18)},
+ snow:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'눈사람 겨울밤',t1:'#FFFFFF',st1:'#22355E',t2:'#F2C66D',
+  bg:'<rect width="1200" height="1800" fill="#22355E"/>'+dots(140,5,'rgba(255,255,255,.75)',3,9)+'<circle cx="1080" cy="96" r="50" fill="#FFE9A8"/><circle cx="1104" cy="80" r="46" fill="#22355E"/>'+sti('star',120,40,.6)+sti('star',300,70,.4)+sti('star',860,50,.5)+plates0('#fff')+wave(1768,-22,150,'#fff')+ch('snowman',56,1574,.74)+ch('penguin',996,1580,.74),
+  over:snowCaps()},
+ pink:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'핑크 캔디',t1:'#D7362C',st1:'#FFFFFF',t2:'#9A4A5A',
+  bg:'<defs><pattern id="pc" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="56" height="56" fill="#fff"/><rect width="28" height="56" fill="#E8574D"/></pattern></defs><rect width="1200" height="1800" fill="#F8D3DC"/>'+dots(80,51,'rgba(255,255,255,.8)',4,10)+'<rect width="1200" height="40" fill="url(#pc)"/><rect y="1760" width="1200" height="40" fill="url(#pc)"/>'+plates0('#fff')+sti('ginger',60,1590,1.45)+sti('cane',1010,1590,1.45,-10),
+  over:sti('bell',22,128,.8,-14)+sti('heart',1106,140,.6,12)}
 };
 const imgs={};
 function img(src){return imgs[src]||(imgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))}
