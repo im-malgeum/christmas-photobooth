@@ -183,7 +183,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="scr" id="s5">
 <img id="final" alt="완성된 크리스마스 네컷 사진">
-<div class="col"><h2>완성!</h2><button class="btn pri" id="toQR" type="button">QR코드로 받기</button><button class="btn grn" id="save" type="button">태블릿에 저장</button><button class="btn" id="print" type="button">인쇄하기</button><button class="btn" id="back" type="button">더 꾸미기</button><div id="saved"></div></div>
+<div class="col"><h2>완성!</h2><button class="btn pri" id="toQR" type="button">QR코드 만들기</button><button class="btn" id="back" type="button">돌아가기</button><div id="saved"></div></div>
 </section>
 
 <!-- 6. QR -->
@@ -288,7 +288,19 @@ const THEMES={
   over:snowCaps()},
  tree:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'트리 & 선물',t1:'#FFFFFF',st1:'#164A33',t2:'#F2C66D',
   bg:'<defs><pattern id="cs" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#fff"/><rect width="30" height="60" fill="#E03A2F"/></pattern></defs><rect width="1200" height="1800" fill="url(#cs)"/><rect x="26" y="26" width="1148" height="1748" rx="30" fill="#2E7D55"/>'+dots(60,9,'rgba(255,255,255,.18)',5,12)+lights(52)+plates0('#fff')+ch('tree',56,1580,.74)+ch('snowman',996,1574,.74),
-  over:sti('ball',1080,140,.9,10)+sti('bell',30,130,.9,-12)}
+  over:sti('ball',1080,140,.9,10)+sti('bell',30,130,.9,-12)},
+ pink:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'핑크 캔디',t1:'#D7362C',st1:'#FFFFFF',t2:'#9A4A5A',
+  bg:'<defs><pattern id="pc" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="56" height="56" fill="#fff"/><rect width="28" height="56" fill="#E8574D"/></pattern></defs><rect width="1200" height="1800" fill="#F8D3DC"/>'+dots(80,51,'rgba(255,255,255,.8)',4,10)+'<rect width="1200" height="40" fill="url(#pc)"/><rect y="1760" width="1200" height="40" fill="url(#pc)"/>'+plates0('#fff')+sti('ginger',60,1590,1.45)+sti('cane',1010,1590,1.45,-10),
+  over:sti('bell',22,128,.8,-14)+sti('heart',1106,140,.6,12)},
+ white:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'화이트 홀리',t1:'#2E5E3A',st1:'#FFFFFF',t2:'#B0453A',
+  bg:'<rect width="1200" height="1800" fill="#FFFCF6"/>'+dots(50,61,'#EBDDC6',3,7)+[0,1,2,3,4,5,6,7].map(i=>sti('holly',20+i*150,46,.95,i%2?12:-12)).join('')+plates0('#F2EADF')+ch('tree',56,1580,.74)+ch('penguin',996,1580,.74),
+  over:''},
+ check:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'빨간 체크',t1:'#D7362C',st1:'#FFFFFF',t2:'#2E5E3A',
+  bg:'<defs><pattern id="gh" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#fff"/><rect width="40" height="80" fill="rgba(215,54,44,.42)"/><rect width="80" height="40" fill="rgba(215,54,44,.42)"/></pattern></defs><rect width="1200" height="1800" fill="url(#gh)"/>'+plates0('#fff')+'<rect x="190" y="1540" width="820" height="220" rx="50" fill="#fff"/>'+ch('santa',36,1580,.74)+ch('snowman',1016,1574,.74),
+  over:sti('hat',6,110,1.4,-18)},
+ sky:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'하늘색 눈',t1:'#FFFFFF',st1:'#3D7AAE',t2:'#2B5C8A',
+  bg:'<rect width="1200" height="1800" fill="#BFDDF2"/>'+dots(150,71,'rgba(255,255,255,.9)',3,10)+plates0('#fff')+wave(1730,-26,200,'#fff')+ch('rudolph',56,1580,.74)+ch('penguin',996,1580,.74),
+  over:sti('flake',1100,110,.7,10)+sti('flake',30,860,.55,-8)}
 };
 const imgs={};
 function img(src){return imgs[src]||(imgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))}
@@ -426,7 +438,6 @@ $('done').onclick=async()=>{select(null);const c=document.createElement('canvas'
   await renderFrame(x,st.theme,placed(),$('t1').value,$('t2').value);
   for(const s of st.stickers){const im=await img(svgUrl(stSvg(s.k)));if(!im)continue;x.save();x.translate(s.x,s.y);x.rotate(s.r);x.scale(s.s,s.s);x.drawImage(im,-130,-130,260,260);x.restore()}
   drawPen(x,false);finalBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(finalUrl)URL.revokeObjectURL(finalUrl);finalUrl=URL.createObjectURL(finalBlob);$('final').src=finalUrl;$('saved').textContent='';show('s5')};
-$('save').onclick=()=>{if(!finalUrl)return;const d=new Date(),a=document.createElement('a');a.href=finalUrl;a.download='산타포토_'+(d.getMonth()+1)+'월'+d.getDate()+'일_'+d.getHours()+'시'+d.getMinutes()+'분'+d.getSeconds()+'초.jpg';document.body.appendChild(a);a.click();a.remove();$('saved').textContent='저장했어요! 갤러리의 Download 폴더를 확인하세요.'};
 async function upload(blob){
   const name='santa-photo.jpg';
   try{const f=new FormData();f.append('file',blob,name);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:f});const j=await r.json();
@@ -446,7 +457,6 @@ function drawQR(u){const q=$('qr');if(typeof qrcode!=='function'){q.textContent=
 $('toQR').onclick=()=>{$('qphoto').src=finalUrl;show('s6');makeQR()};
 $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
-$('print').onclick=()=>{try{window.print()}catch(e){}};
 $('back').onclick=()=>show('s4');
 function goHome(){qrUrl=null;st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
   $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=pf]').click();show('s1')}
