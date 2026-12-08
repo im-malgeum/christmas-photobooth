@@ -262,8 +262,10 @@ body{font-size:20px}
 #pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #pick button{border-width:3px;border-radius:10px}
 #pick button span{width:24px;height:24px;font-size:18px;right:3px;top:3px}
-#s35 .frames{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.frames button{font-size:17px;padding:5px;border-width:3px}
+#s35 .frames{display:flex!important;flex:0 0 auto!important;overflow-x:auto!important;overflow-y:hidden!important;gap:8px!important;padding-bottom:4px;scroll-snap-type:x proximity}
+#s35 .frames button{flex:0 0 26vw;scroll-snap-align:start}
+#s35 .frames img{max-height:22dvh;object-fit:contain}
+.frames button{font-size:15px;padding:5px;border-width:3px}
 .chip{min-height:40px;font-size:20px;padding:0 14px}
 .tab{min-height:42px;font-size:21px;border-radius:12px}
 .hint{font-size:15px}
