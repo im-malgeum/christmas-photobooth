@@ -199,7 +199,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="scr" id="s5">
 <img id="final" alt="완성된 크리스마스 네컷 사진">
-<div class="col"><h2>완성!</h2><button class="btn pri" id="toQR" type="button">QR코드 만들기</button><button class="btn" id="back" type="button">돌아가기</button><div id="saved"></div></div>
+<div class="col"><h2>완성!</h2><button class="btn pri" id="toQR" type="button">QR코드 만들기</button><div id="saved"></div></div>
 </section>
 
 <!-- 6. QR -->
@@ -524,7 +524,7 @@ function drawQR(u){const q=$('qr');if(typeof qrcode!=='function'){q.textContent=
 $('toQR').onclick=()=>{$('qphoto').src=finalUrl;show('s6');makeQR()};
 $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
-$('back').onclick=()=>show('s4');
+
 function goHome(){qrUrl=null;st.layout='grid';$('lay').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.l==='grid'));st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
   $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=ps]').click();show('s1')}
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
