@@ -46,13 +46,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s1 .chars svg{width:min(26vh,200px);height:auto}
 #s1 h1{margin:0;font-family:'Bagel Fat One','Dongle',sans-serif;font-weight:400;font-size:clamp(48px,9vh,88px);line-height:1;color:var(--red);text-shadow:0 5px 0 #fff,0 7px 0 rgba(150,60,40,.18)}
 #s1 p{margin:0;font-size:32px;color:#7A4A35}
-#dateBtn{position:absolute;right:18px;bottom:44px;border:0;background:rgba(255,255,255,.7);color:#9A7A6A;font:inherit;font-size:20px;padding:8px 14px;border-radius:999px;cursor:pointer}
-#datePop{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:5}
-#datePop[hidden]{display:none}
-#datePop .dbox{background:#fff;border-radius:24px;padding:28px 32px;display:flex;flex-direction:column;gap:18px;align-items:center;font-size:28px;color:#5A3A22}
-#dateIn{font:inherit;font-size:30px;padding:8px 14px;border:3px solid #EADCCD;border-radius:14px}
-#datePop .drow{display:flex;gap:12px}
-#s1 #datePop .btn{font-size:26px;min-height:60px;padding:0 28px;animation:none}
 .timer{display:flex;gap:10px;align-items:center;font-size:29px}
 .timer button{min-width:70px;min-height:52px;border-radius:999px;background:#fff;border:3px solid var(--line);font-size:32px}
 .timer button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:#fff}
@@ -68,8 +61,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <p>시작을 누르면 5초마다 한 장씩, 8장을 찍어요.<br>그중에 마음에 드는 4장을 골라요!</p>
 <button class="btn pri" id="go" type="button">시작하기</button>
 <div id="err"></div>
-<button type="button" id="dateBtn">📅 <span id="dateTxt">2026.12.23</span></button>
-<div id="datePop" hidden><div class="dbox"><b>사진에 들어갈 날짜</b><input type="date" id="dateIn"><div class="drow"><button type="button" class="btn" id="dateReset">기본값</button><button type="button" class="btn pri" id="dateOk">확인</button></div></div></div>
 </section>
 
 <!-- 2. 촬영 -->
@@ -169,6 +160,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chip{min-height:50px;padding:0 20px;border-radius:999px;background:var(--soft);font-size:28px}
 .chip[aria-pressed=true]{background:var(--red);color:#fff}
 .hint{font-size:22px;opacity:.65;line-height:1.5}
+.daterow{display:flex;align-items:center;gap:10px;font-size:26px;color:#7A4A35}
+#dateIn{flex:1;min-width:0;font:inherit;font-size:28px;padding:6px 14px;border:3px solid var(--line);border-radius:14px;background:#fff}
 .bar{display:grid;grid-template-columns:auto 1fr;gap:10px}
 .bar .btn{min-height:64px}
 </style>
@@ -176,6 +169,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="stageBox"><div id="stage"><canvas id="fc" width="1200" height="1800"></canvas><canvas id="pc" width="1200" height="1800"></canvas><div id="stl"></div></div></div>
 <div class="right">
 <h2 style="margin:0">스티커랑 그림으로 꾸며요</h2><p class="hint" style="margin:-6px 0 0">안 꾸미고 바로 넘어가도 괜찮아요!</p>
+<label class="daterow">날짜 <input id="dateIn" type="text" inputmode="decimal" maxlength="10" value="2026.12.23" autocomplete="off"></label>
 <div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <button class="tab" role="tab" aria-selected="true" data-p="ps" type="button">스티커</button>
 <button class="tab" role="tab" aria-selected="false" data-p="pp" type="button">그리기</button>
@@ -352,10 +346,10 @@ const THEMES={
   bg:'<rect width="1200" height="1800" fill="#D9CCF0"/>'+dots(120,111,'rgba(255,255,255,.85)',3,9)+'<circle cx="1080" cy="96" r="46" fill="#FFF3C4"/><circle cx="1102" cy="82" r="42" fill="#D9CCF0"/>'+sti('star',120,40,.5)+sti('star',860,60,.45)+plates0('#fff')+wave(1722,-24,200,'#fff')+ch('snowman',56,1574,.74)+ch('penguin',996,1580,.74)+[[24,1520,.36],[222,1530,.3],[232,1660,.28],[396,1682,.26],[588,1520,.28],[786,1684,.26],[944,1652,.3],[950,1526,.28],[1140,1520,.36]].map(([x,y,k])=>sti('star',x,y,k)).join(''),
   over:sti('flake',1100,860,.55)+sti('flake',30,200,.5,-10)},
  ginger:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'진저브레드',t1:'#FFFFFF',st1:'#7A4422',t2:'#7A4422',
-  bg:'<rect width="1200" height="1800" fill="#9C5F34"/>'+dots(80,121,'rgba(255,255,255,.4)',3,8)+wave(70,34,80,'#fff',true)+[130,280,430,580,730,880,1030].map((x,i)=>sti(i%2?'cookie':'ginger',x+8,96,.6,(i%3-1)*10)).join('')+plates0('#fff')+wave(1730,-26,100,'#fff')+sti('ginger',30,1560,1.5,-8)+sti('cookie',180,1626,.95,12)+sti('cookie',926,1626,.95,-12)+sti('ginger',1020,1560,1.5,8),
-  over:sti('cane',1120,104,.55,20)+sti('cane',24,104,.55,-20)},
+  bg:'<rect width="1200" height="1800" fill="#9C5F34"/>'+dots(80,121,'rgba(255,255,255,.4)',3,8)+wave(70,34,80,'#fff',true)+[130,280,430,580,730,880,1030].map((x,i)=>sti(i%2?'cookie':'ginger',x+14,106,.44,(i%3-1)*10)).join('')+plates0('#fff')+wave(1730,-26,100,'#fff')+sti('ginger',30,1560,1.5,-8)+sti('cookie',180,1626,.95,12)+sti('cookie',926,1626,.95,-12)+sti('ginger',1020,1560,1.5,8),
+  over:sti('cane',1126,110,.42,20)+sti('cane',34,110,.42,-20)},
  rudolf:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'루돌프 체크',t1y:1636,t1:'#C62F2B',st1:'#FFFFFF',t2:'#FFFFFF',st2:'#1F3D2A',st2w:8,
-  bg:'<defs><pattern id="tp" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="#B42A27"/><rect width="56" height="160" fill="rgba(16,74,41,.8)"/><rect width="160" height="56" fill="rgba(16,74,41,.8)"/><rect x="100" width="4" height="160" fill="rgba(255,255,255,.55)"/><rect y="100" width="160" height="4" fill="rgba(255,255,255,.55)"/><rect x="26" width="3" height="160" fill="rgba(242,193,78,.75)"/><rect y="26" width="160" height="3" fill="rgba(242,193,78,.75)"/></pattern></defs><rect width="1200" height="1800" fill="url(#tp)"/>'+''+''+plates0('#fff')+'<rect x="240" y="1572" width="720" height="128" rx="64" fill="#fff" stroke="#1F1F1F" stroke-width="7"/>'+ch('rudolph',56,1580,.74)+ch('santa',996,1580,.74),
+  bg:'<defs><pattern id="tp" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="#B42A27"/><rect width="56" height="160" fill="rgba(16,74,41,.8)"/><rect width="160" height="56" fill="rgba(16,74,41,.8)"/><rect x="100" width="4" height="160" fill="rgba(255,255,255,.55)"/><rect y="100" width="160" height="4" fill="rgba(255,255,255,.55)"/><rect x="26" width="3" height="160" fill="rgba(242,193,78,.75)"/><rect y="26" width="160" height="3" fill="rgba(242,193,78,.75)"/></pattern></defs><rect width="1200" height="1800" fill="url(#tp)"/>'+''+''+plates0('#fff')+'<rect x="240" y="1572" width="720" height="128" rx="64" fill="#fff" stroke="#1F1F1F" stroke-width="7"/>'+ch('rudolph',62,1560,.74)+ch('santa',990,1560,.74),
   over:''},
 };
 const imgs={};
@@ -377,9 +371,8 @@ async function renderFrame(c,theme,photos,t1,t2){
 const $=id=>document.getElementById(id);
 const LW=()=>1200,LH=()=>st.layout==='strip'?3600:1800;
 const T1='Merry Christmas',DEF_DATE='2026.12.23';let T2;
-function loadDate(){let d=DEF_DATE;try{const v=localStorage.getItem('pbDate');if(v&&/^\d{4}\.\d{2}\.\d{2}$/.test(v))d=v}catch(e){}return d}
-function setDate(d){T2=d+' 원주삼성어린이집';const el=document.getElementById('dateTxt');if(el)el.textContent=d}
-setDate(loadDate());
+function setDate(d){T2=(d||'').trim()+' 원주삼성어린이집'}
+setDate(DEF_DATE);
 const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'ps',layout:'grid',pen:'#FFFFFF',pw:14,ew:44,k:1,sel:null};
 let stream=null,actx=null,uid=0;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='s4')requestAnimationFrame(fitStage)}
@@ -480,11 +473,7 @@ async function buildThumbs(lay){if(thumbBusy[lay])return thumbBusy[lay];return t
 function showThumb(k){const im=document.querySelector('img[data-th="'+k+'"]');if(im&&thumbs[st.layout][k]){im.src=thumbs[st.layout][k];im.style.aspectRatio=st.layout==='strip'?'1/3':'2/3'}}
 function showThumbs(){Object.keys(THEMES).forEach(showThumb);if(!Object.keys(thumbs[st.layout]).length)buildThumbs(st.layout)}
 buildThumbs('grid');
-$('dateBtn').onclick=()=>{$('dateIn').value=T2.slice(0,10).replace(/\./g,'-');$('datePop').hidden=false};
-$('datePop').onclick=e=>{if(e.target.id==='datePop')$('datePop').hidden=true};
-function applyDate(d){setDate(d);try{d===DEF_DATE?localStorage.removeItem('pbDate'):localStorage.setItem('pbDate',d)}catch(e){}thumbs.grid={};thumbs.strip={};thumbBusy={};buildThumbs('grid');$('datePop').hidden=true}
-$('dateOk').onclick=()=>{const v=$('dateIn').value;applyDate(/^\d{4}-\d{2}-\d{2}$/.test(v)?v.replace(/-/g,'.'):DEF_DATE)};
-$('dateReset').onclick=()=>applyDate(DEF_DATE);
+let dT;$('dateIn').addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9.]/g,'');if(v!==e.target.value)e.target.value=v;setDate(v);clearTimeout(dT);dT=setTimeout(redraw,150)});
 $('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.k;$('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawSel()};
 $('shuffle2').onclick=()=>{shuffle();drawSel()};
 function drawSel(){const cv=$('pv35'),h=LH();if(cv.height!==h){cv.width=1200;cv.height=h}renderAny(cv.getContext('2d'),st.theme,placed())}
@@ -560,7 +549,7 @@ $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
 
 function goHome(){qrUrl=null;st.layout='grid';$('lay').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.l==='grid'));showThumbs();st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
-  $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=ps]').click();show('s1')}
+  $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=ps]').click();$('dateIn').value=DEF_DATE;setDate(DEF_DATE);show('s1')}
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.fonts&&document.fonts.ready.then(()=>{if($('s3').classList.contains('on'))updPick();if($('s4').classList.contains('on'))redraw();if($('s35').classList.contains('on'))drawSel()});
 }
