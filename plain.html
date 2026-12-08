@@ -349,7 +349,7 @@ const THEMES={
   bg:'<rect width="1200" height="1800" fill="#9C5F34"/>'+dots(80,121,'rgba(255,255,255,.4)',3,8)+wave(70,34,80,'#fff',true)+[130,280,430,580,730,880,1030].map((x,i)=>sti(i%2?'cookie':'ginger',x+14,106,.44,(i%3-1)*10)).join('')+plates0('#fff')+wave(1730,-26,100,'#fff')+sti('ginger',30,1560,1.5,-8)+sti('cookie',180,1626,.95,12)+sti('cookie',926,1626,.95,-12)+sti('ginger',1020,1560,1.5,8),
   over:sti('cane',1126,110,.42,20)+sti('cane',34,110,.42,-20)},
  rudolf:{slots:SL,radius:22,ph:'#EFE6E0',text:classicText,name:'루돌프 체크',t1y:1636,t1:'#C62F2B',st1:'#FFFFFF',t2:'#FFFFFF',st2:'#1F3D2A',st2w:8,
-  bg:'<defs><pattern id="tp" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="#B42A27"/><rect width="56" height="160" fill="rgba(16,74,41,.8)"/><rect width="160" height="56" fill="rgba(16,74,41,.8)"/><rect x="100" width="4" height="160" fill="rgba(255,255,255,.55)"/><rect y="100" width="160" height="4" fill="rgba(255,255,255,.55)"/><rect x="26" width="3" height="160" fill="rgba(242,193,78,.75)"/><rect y="26" width="160" height="3" fill="rgba(242,193,78,.75)"/></pattern></defs><rect width="1200" height="1800" fill="url(#tp)"/>'+''+''+plates0('#fff')+'<rect x="240" y="1572" width="720" height="128" rx="64" fill="#fff" stroke="#1F1F1F" stroke-width="7"/>'+ch('rudolph',62,1560,.74)+ch('santa',990,1560,.74),
+  bg:'<defs><pattern id="tp" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="#B42A27"/><rect width="56" height="160" fill="rgba(16,74,41,.8)"/><rect width="160" height="56" fill="rgba(16,74,41,.8)"/><rect x="100" width="4" height="160" fill="rgba(255,255,255,.55)"/><rect y="100" width="160" height="4" fill="rgba(255,255,255,.55)"/><rect x="26" width="3" height="160" fill="rgba(242,193,78,.75)"/><rect y="26" width="160" height="3" fill="rgba(242,193,78,.75)"/></pattern></defs><rect width="1200" height="1800" fill="url(#tp)"/>'+''+''+plates0('#1F1F1F')+'<rect x="240" y="1572" width="720" height="128" rx="64" fill="#fff" stroke="#1F1F1F" stroke-width="7"/>'+ch('rudolph',62,1560,.74)+ch('santa',990,1560,.74),
   over:''},
 };
 const imgs={};
@@ -447,7 +447,7 @@ function renderAny(c,theme,photos){return st.layout==='strip'?renderStrip(c,them
 const fullBg={};
 async function bgCanvas(k){if(fullBg[k])return fullBg[k];const im=await frameImg(k,'bg'),c=document.createElement('canvas');c.width=W;c.height=H;if(im)c.getContext('2d').drawImage(im,0,0,W,H);return fullBg[k]=c}
 const SBASE={santa:['#E8453C','rgba(255,255,255,.22)'],sky:['#BFDDF2','rgba(255,255,255,.9)'],white:['#FFFCF6','#EBDDC6'],check:['gingham','rgba(46,125,85,.45)'],snow:['#22355E','rgba(255,255,255,.75)'],pink:['#F8D3DC','rgba(255,255,255,.8)'],burgundy:['#7A1F2B','rgba(246,210,122,.55)'],mint:['#CDEBDF','rgba(255,255,255,.85)'],kraft:['#D8B98F','rgba(255,255,255,.45)'],lavender:['#D9CCF0','rgba(255,255,255,.85)'],ginger:['#9C5F34','rgba(255,255,255,.4)'],rudolf:['plaid','']};
-const SPLATE={white:'#F2EADF',burgundy:'#FFF4E0'};
+const SPLATE={rudolf:'#1F1F1F',white:'#F2EADF',burgundy:'#FFF4E0'};
 const SSL=[0,1,2,3].map(i=>({x:60,y:196+i*(748+36),w:1080,h:748}));
 async function renderStrip(c,k,photos){const th=THEMES[k],full=await bgCanvas(k),SH=3600;c.save();c.clearRect(0,0,W,SH);
   const [col,dot]=SBASE[k]||['#FFFFFF','#EEE'];
