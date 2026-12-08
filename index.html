@@ -212,7 +212,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s6 .qrbox{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:620px}
 #s6 h2{margin:0;font-size:56px;color:var(--red);line-height:1.05;word-break:keep-all}
 #qr{width:min(48vh,380px);aspect-ratio:1;background:#fff;border-radius:24px;border:6px solid #2B2B2B;box-shadow:0 8px 0 #2B2B2B;display:flex;align-items:center;justify-content:center;padding:16px;font-size:36px;color:#7A4A35}
-#qr svg,#qr img{width:100%;height:100%;display:block}
+#qr svg,#qr img{width:100%;height:100%;display:block;object-fit:contain;margin:auto}
 #qmsg{font-size:34px;line-height:1.2;color:#5A3A2A}
 #qsub{font-size:26px;color:#9A7A6A;line-height:1.2}
 #qretry{display:none}
@@ -277,12 +277,13 @@ body{font-size:20px}
 #final{height:auto;max-height:66dvh;max-width:92vw}
 #s5 h2{font-size:44px}
 #s5 .col{width:80vw}
-#s6{padding:16px 16px 90px;gap:12px;justify-content:flex-start}
-#s6 .ph{height:24dvh}
-#s6 h2{font-size:24px}
-#qr{width:min(56vw,34dvh);padding:10px;border-width:4px;box-shadow:0 5px 0 #2B2B2B;border-radius:16px}
-#qmsg{font-size:19px}#qsub{font-size:15px}
-#qback{min-height:52px;font-size:24px;padding:0 26px;right:14px;bottom:14px}
+#s6{padding:12px 12px 0;gap:8px;justify-content:flex-start}
+#s6 .ph{height:auto;max-height:56dvh;max-width:94vw}
+#s6 .qrbox{gap:6px;width:94vw;max-width:none;padding-bottom:66px}
+#s6 h2{font-size:19px;word-break:keep-all}
+#qr{width:min(40vw,19dvh);padding:6px;border-width:4px;box-shadow:0 4px 0 #2B2B2B;border-radius:14px}
+#qmsg{font-size:15px}#qsub{font-size:12px}
+#qback{min-height:44px;font-size:20px;padding:0 20px;right:12px;bottom:12px}
 }
 /* 휴대폰 가로 */
 @media (orientation:landscape) and (max-height:500px){
