@@ -452,11 +452,19 @@ function fitStage(){const bw=box.clientWidth-40,bh=box.clientHeight-40;if(bw<=0)
   stage.style.transform='translate('+((box.clientWidth-w*k)/2)+'px,'+((box.clientHeight-h*k)/2)+'px) scale('+k+')';st.stickers.forEach(place)}
 const ro=new ResizeObserver(fitStage);ro.observe(box);
 $('frames').innerHTML=Object.entries(THEMES).filter(([k,t])=>!t.hidden).map(([k,t])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===st.theme)+'"><img alt="" data-th="'+k+'"><span>'+t.name+'</span></button>').join('');
-(async()=>{try{await Promise.all([document.fonts.load('100px "Cherry Bomb One"'),document.fonts.load('40px Jua')])}catch(e){}for(const k of Object.keys(THEMES).filter(k=>!THEMES[k].hidden)){const c=document.createElement('canvas');c.width=W;c.height=H;await renderFrame(c.getContext('2d'),k,[],T1,T2);document.querySelector('img[data-th="'+k+'"]').src=c.toDataURL('image/jpeg',.6)}})();
+const thumbs={grid:{},strip:{}};let thumbBusy={};
+async function buildThumbs(lay){if(thumbBusy[lay])return thumbBusy[lay];return thumbBusy[lay]=(async()=>{try{await Promise.all([document.fonts.load('100px "Cherry Bomb One"'),document.fonts.load('40px Jua')])}catch(e){}
+  for(const k of Object.keys(THEMES).filter(k=>!THEMES[k].hidden)){const h=lay==='strip'?3600:H,c=document.createElement('canvas');c.width=W;c.height=h;const x=c.getContext('2d');
+    if(lay==='strip')await renderStrip(x,k,[]);else await renderFrame(x,k,[],T1,T2);
+    const t=document.createElement('canvas');t.width=lay==='strip'?200:300;t.height=lay==='strip'?600:450;t.getContext('2d').drawImage(c,0,0,t.width,t.height);thumbs[lay][k]=t.toDataURL('image/jpeg',.7);
+    if(st.layout===lay)showThumb(k)}})()}
+function showThumb(k){const im=document.querySelector('img[data-th="'+k+'"]');if(im&&thumbs[st.layout][k]){im.src=thumbs[st.layout][k];im.style.aspectRatio=st.layout==='strip'?'1/3':'2/3'}}
+function showThumbs(){Object.keys(THEMES).forEach(showThumb);if(!Object.keys(thumbs[st.layout]).length)buildThumbs(st.layout)}
+buildThumbs('grid');
 $('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.k;$('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawSel()};
 $('shuffle2').onclick=()=>{shuffle();drawSel()};
 function drawSel(){const cv=$('pv35'),h=LH();if(cv.height!==h){cv.width=1200;cv.height=h}renderAny(cv.getContext('2d'),st.theme,placed())}
-$('lay').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.layout=b.dataset.l;$('lay').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));st.strokes=[];st.hist=st.hist.filter(h=>h.t!=='pen');drawSel()};
+$('lay').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.layout=b.dataset.l;$('lay').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));st.strokes=[];st.hist=st.hist.filter(h=>h.t!=='pen');drawSel();showThumbs()};
 $('backPick').onclick=()=>show('s3');
 $('toDeco2').onclick=()=>{show('s4');redraw()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.p;document.querySelectorAll('.tab').forEach(o=>o.setAttribute('aria-selected',o===b));
@@ -527,7 +535,7 @@ $('toQR').onclick=()=>{$('qphoto').src=finalUrl;show('s6');makeQR()};
 $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
 
-function goHome(){qrUrl=null;st.layout='grid';$('lay').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.l==='grid'));st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
+function goHome(){qrUrl=null;st.layout='grid';$('lay').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.l==='grid'));showThumbs();st.shots=[];st.picked=[];st.strokes=[];st.hist=[];st.stickers.slice().forEach(removeSticker);st.theme='santa';
   $('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k==='santa'));document.querySelector('.tab[data-p=ps]').click();show('s1')}
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.fonts&&document.fonts.ready.then(()=>{if($('s3').classList.contains('on'))updPick();if($('s4').classList.contains('on'))redraw();if($('s35').classList.contains('on'))drawSel()});
