@@ -373,7 +373,9 @@ function shutter(){if(!actx)return;const n=actx.sampleRate*.12,b=actx.createBuff
 
 /* ---------- shooting ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const TEST=/[?&]test=1/.test(location.search);
 $('go').onclick=async()=>{
+  if(TEST){st.sec=0;startDemo();return}
   try{if(!document.fullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   $('err').style.display='none';
@@ -408,9 +410,9 @@ async function shoot(){
     let sw=vw,sh=vw/ar;if(sh>vh){sh=vh;sw=vh*ar}x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height)}
     st.shots.push(c);const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
     const d=document.createElement('div');d.style.backgroundImage='url('+c.toDataURL('image/jpeg',.6)+')';$('shots').appendChild(d);
-    await wait(900);
+    await wait(TEST?120:900);
   }
-  $('smsg').textContent='다 찍었어요!';await wait(600);buildPick();show('s3');
+  $('smsg').textContent='다 찍었어요!';await wait(TEST?100:600);buildPick();show('s3');
 }
 
 /* ---------- pick 4 ---------- */
