@@ -628,23 +628,29 @@ $('done').onclick=async()=>{select(null);const c=document.createElement('canvas'
   await renderAny(x,st.theme,placed());
   for(const s of st.stickers){const im=await img(svgUrl(stSvg(s.k)));if(!im)continue;x.save();x.translate(s.x,s.y);x.rotate(s.r);x.scale(s.s,s.s);x.drawImage(im,-130,-130,260,260);x.restore()}
   {const pcv=document.createElement('canvas');pcv.width=LW();pcv.height=LH();drawPen(pcv.getContext('2d'),false);x.drawImage(pcv,0,0)}finalBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(finalUrl)URL.revokeObjectURL(finalUrl);finalUrl=URL.createObjectURL(finalBlob);$('final').src=finalUrl;$('saved').textContent='';show('s5')};
+const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function encrypt(blob){const key=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,await blob.arrayBuffer());
+  const kk=new Uint8Array(44);kk.set(key);kk.set(iv,32);return {blob:new Blob([ct],{type:'application/octet-stream'}),k:b64u(kk)}}
+async function readable(u,n){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return false;return (await r.arrayBuffer()).byteLength===n}catch(e){return false}}
 async function upload(blob){
-  const name='santa-photo.jpg';
+  const name='santa-photo.dat',n=blob.size;
   try{const f=new FormData();f.append('reqtype','fileupload');f.append('time','1h');f.append('fileToUpload',blob,name);const r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:f});const t=(await r.text()).trim();
-    if(/^https:\/\//.test(t))return t}catch(e){}
+    if(/^https:\/\//.test(t)&&await readable(t,n))return t}catch(e){}
   try{const f=new FormData();f.append('file',blob,name);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:f});const j=await r.json();
-    if(j&&j.data&&j.data.url)return j.data.url.replace(/^http:/,'https:').replace('tmpfiles.org/','tmpfiles.org/dl/')}catch(e){}
+    if(j&&j.data&&j.data.url){const t=j.data.url.replace(/^http:/,'https:').replace('tmpfiles.org/','tmpfiles.org/dl/');if(await readable(t,n))return t}}catch(e){}
   return null}
-function viewLink(u){return new URL('view.html',location.href).href+'#u='+encodeURIComponent(u)+(PLAIN?'&p=1':'')}
+function viewLink(u){const [f,k]=u.split('#');return new URL('view.html',location.href).href+'#u='+encodeURIComponent(f)+'&k='+k+(PLAIN?'&p=1':'')}
 let qrUrl=null,qrFor=null;
 async function makeQR(){const q=$('qr');$('qretry').style.display='none';$('qsub').style.display='';
   if(qrUrl&&qrFor===finalUrl){drawQR(qrUrl);return}
   q.textContent='QR 만드는 중…';$('qmsg').innerHTML='잠깐만 기다려 주세요';
-  const u=await upload(finalBlob);
+  let enc=null;try{enc=await encrypt(finalBlob)}catch(e){}
+  const up=enc?await upload(enc.blob):null;const u=up?up+'#'+enc.k:null;
   if(!u){q.textContent='QR을 못 만들었어요';$('qmsg').innerHTML='인터넷 연결을 확인하고<br>다시 시도를 눌러 주세요';$('qsub').style.display='none';$('qretry').style.display='';return}
   qrUrl=u;qrFor=finalUrl;drawQR(u)}
 function drawQR(u){const q=$('qr');if(typeof qrcode!=='function'){q.textContent='QR 도구를 못 불러왔어요';return}
-  const g=qrcode(0,'L');g.addData(viewLink(u));g.make();q.innerHTML=g.createSvgTag({cellSize:8,margin:2,scalable:true});$('qmsg').innerHTML='휴대폰 카메라로 QR코드를 찍으면<br>사진을 받을 수 있어요'}
+  const g=qrcode(0,'L');g.addData(viewLink(u));if(/[?&]test=1/.test(location.search))window.__lastLink=viewLink(u);g.make();q.innerHTML=g.createSvgTag({cellSize:8,margin:2,scalable:true});$('qmsg').innerHTML='휴대폰 카메라로 QR코드를 찍으면<br>사진을 받을 수 있어요'}
 $('toQR').onclick=()=>{$('qphoto').src=finalUrl;show('s6');makeQR()};
 $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();

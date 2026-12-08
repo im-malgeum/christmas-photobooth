@@ -32,16 +32,26 @@ try{u=m&&decodeURIComponent(m[1])}catch(e){}
 const ok=u&&/^https:\/\/(litter\.catbox\.moe|files\.catbox\.moe|tmpfiles\.org)\//.test(u);
 if(!ok){box.innerHTML='<div class="err">사진 주소가 올바르지 않아요.</div>'}
 else{
-  const img=document.createElement('img');img.alt='크리스마스 네컷 사진';img.src=u;
-  img.onerror=()=>{box.innerHTML='<div class="err">사진을 불러오지 못했어요.<br>사진은 찍은 뒤 1시간까지만 받을 수 있어요.</div>'};
-  const btn=document.createElement('button');btn.type='button';btn.textContent='사진 저장하기';
-  const hint=document.createElement('div');hint.className='hint';hint.textContent='저장이 안 되면 사진을 길게 눌러 "이미지 저장"을 눌러주세요. 사진은 1시간 뒤에 사라져요.';
-  btn.onclick=async()=>{try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();const f=new File([b],'santa-photo.jpg',{type:'image/jpeg'});
-      const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-      if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
-      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='santa-photo.jpg';document.body.appendChild(a);a.click();a.remove()}
-    catch(e){hint.textContent='사진을 길게 눌러 "이미지 저장"을 눌러주세요.'}};
-  box.append(img,btn,hint);
+  const km=location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
+  const fail=()=>{box.innerHTML='<div class="err">사진을 불러오지 못했어요.<br>사진은 찍은 뒤 1시간까지만 받을 수 있어요.</div>'};
+  box.innerHTML='<div class="hint">사진 불러오는 중…</div>';
+  (async()=>{try{
+    if(!km)throw 0;
+    const s=atob(km[1].replace(/-/g,'+').replace(/_/g,'/'));const kk=Uint8Array.from(s,c=>c.charCodeAt(0));if(kk.length!==44)throw 0;
+    const r=await fetch(u);if(!r.ok)throw 0;const ct=await r.arrayBuffer();
+    const key=await crypto.subtle.importKey('raw',kk.slice(0,32),'AES-GCM',false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:kk.slice(32)},key,ct);
+    const b=new Blob([pt],{type:'image/jpeg'}),url=URL.createObjectURL(b);
+    const img=document.createElement('img');img.alt='크리스마스 네컷 사진';img.src=url;
+    const btn=document.createElement('button');btn.type='button';btn.textContent='사진 저장하기';
+    const hint=document.createElement('div');hint.className='hint';hint.textContent='저장이 안 되면 사진을 길게 눌러 "이미지 저장"을 눌러주세요. 사진은 1시간 뒤에 사라져요.';
+    btn.onclick=async()=>{try{const f=new File([b],'santa-photo.jpg',{type:'image/jpeg'});
+        const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+        if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+        const a=document.createElement('a');a.href=url;a.download='santa-photo.jpg';document.body.appendChild(a);a.click();a.remove()}
+      catch(e){hint.textContent='사진을 길게 눌러 "이미지 저장"을 눌러주세요.'}};
+    box.innerHTML='';box.append(img,btn,hint);
+  }catch(e){fail()}})();
 }
 }
 </script>
