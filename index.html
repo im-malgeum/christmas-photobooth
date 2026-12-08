@@ -218,6 +218,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #qretry{display:none}
 #qback{position:fixed;right:28px;bottom:28px;min-height:72px;padding:0 40px;font-size:40px}
 @media (orientation:portrait){
+#s2{flex-direction:column}
+.cam{width:min(92vw,calc(62dvh * 4 / 3))}
+.side{width:min(92vw,700px)}
+#shots{grid-template-columns:repeat(8,minmax(0,1fr))}
 #s3,#s35,#s4{flex-direction:column}
 #s3 .right,#s35 .right,#s4 .right{width:100%;border-left:0;border-top:1px solid var(--line);max-height:48vh;flex:0 0 auto}
 #s3 .left,#s35 .left{flex:1;min-height:0}
@@ -230,6 +234,99 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s6 .ph{height:34vh}
 #qr{width:min(34vh,340px)}
 #qback{right:20px;bottom:20px}
+}
+/* 휴대폰 세로 */
+@media (orientation:portrait) and (max-width:700px){
+body{font-size:20px}
+.btn{min-height:50px;font-size:24px;padding:0 18px}
+.stripe{height:12px}
+#s1{gap:14px;padding:20px 16px}
+#s1 svg.org{width:86vw!important}
+#s1 .chars svg{width:26vw}
+#s1 h1{font-size:15vw}
+#s1 p{font-size:19px;word-break:keep-all}
+#s1 .btn.pri{font-size:30px;min-height:66px;padding:0 44px}
+#s2{flex-direction:column;gap:16px;padding:16px}
+.cam{width:92vw;box-shadow:0 0 0 5px #fff,0 0 0 10px var(--red);border-radius:20px}
+#cd{font-size:34vw}
+.side{width:92vw;gap:8px}
+#cnt{font-size:52px}#cnt small{font-size:26px}
+#s2 .msg{font-size:24px}
+#shots{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#shots div{border-radius:5px}
+.right{padding:12px 14px;gap:10px}
+#s3 .right,#s35 .right,#s4 .right{max-height:56dvh}
+.left{padding:10px}
+.left canvas.prev{max-height:calc(44dvh - 20px)}
+.right h2{font-size:26px}
+#pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#pick button{border-width:3px;border-radius:10px}
+#pick button span{width:24px;height:24px;font-size:18px;right:3px;top:3px}
+#s35 .frames{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.frames button{font-size:17px;padding:5px;border-width:3px}
+.chip{min-height:40px;font-size:20px;padding:0 14px}
+.tab{min-height:42px;font-size:21px;border-radius:12px}
+.hint{font-size:15px}
+.daterow{font-size:19px}#dateIn{font-size:20px;padding:4px 10px}
+#stk{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#stk button{padding:4px;border-radius:10px}
+.pen{width:40px;height:40px}
+.lab{font-size:17px;margin:8px 0 4px}
+.bar .btn{min-height:52px}
+#s5{padding:16px;gap:14px}
+#final{height:auto;max-height:66dvh;max-width:92vw}
+#s5 h2{font-size:44px}
+#s5 .col{width:80vw}
+#s6{padding:16px 16px 90px;gap:12px;justify-content:flex-start}
+#s6 .ph{height:24dvh}
+#s6 h2{font-size:24px}
+#qr{width:min(56vw,34dvh);padding:10px;border-width:4px;box-shadow:0 5px 0 #2B2B2B;border-radius:16px}
+#qmsg{font-size:19px}#qsub{font-size:15px}
+#qback{min-height:52px;font-size:24px;padding:0 26px;right:14px;bottom:14px}
+}
+/* 휴대폰 가로 */
+@media (orientation:landscape) and (max-height:500px){
+body{font-size:18px}
+.btn{min-height:42px;font-size:20px;padding:0 14px}
+.stripe{height:10px}
+#s1{gap:6px}
+#s1 svg.org{width:42vw!important;margin-bottom:-10px!important}
+#s1 .chars svg{width:16vh}
+#s1 h1{font-size:12vh}
+#s1 p{font-size:15px}
+#s1 .btn.pri{font-size:24px;min-height:52px}
+#s2{gap:14px;padding:10px}
+.cam{width:min(calc(100vw - 180px),calc(88dvh * 4 / 3));box-shadow:0 0 0 4px #fff,0 0 0 8px var(--red);border-radius:16px}
+.side{width:130px}
+#cnt{font-size:44px}#cnt small{font-size:22px}
+#s2 .msg{font-size:20px}
+.right{width:min(50vw,420px);padding:10px 12px;gap:8px}
+.left{padding:8px}
+.left canvas.prev{height:calc(100dvh - 16px)}
+.right h2{font-size:22px}
+#pick{gap:6px}
+#pick button{border-width:3px}
+#pick button span{width:22px;height:22px;font-size:16px}
+.frames button{font-size:15px;padding:4px}
+.chip{min-height:34px;font-size:17px;padding:0 12px}
+.tab{min-height:36px;font-size:18px}
+.hint{font-size:13px}
+.daterow{font-size:16px}#dateIn{font-size:17px;padding:2px 8px}
+#stk{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#stk button{padding:3px}
+.pen{width:34px;height:34px}
+.lab{font-size:15px;margin:6px 0 3px}
+.bar .btn{min-height:42px}
+#s5{gap:20px;padding:12px}
+#final{height:calc(100dvh - 24px)}
+#s5 h2{font-size:40px}
+#s5 .col{width:220px}
+#s6{gap:20px;padding:12px}
+#s6 .ph{height:calc(100dvh - 90px)}
+#s6 h2{font-size:24px}
+#qr{width:min(46dvh,240px);padding:8px;border-width:4px;box-shadow:0 4px 0 #2B2B2B}
+#qmsg{font-size:17px}#qsub{font-size:14px}
+#qback{min-height:44px;font-size:20px;padding:0 20px;right:12px;bottom:12px}
 }
 </style>
 <section class="scr" id="s6">
