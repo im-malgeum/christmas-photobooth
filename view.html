@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>산타 포토 - 사진 받기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Dongle:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#FFF5EF;color:#2B2422;font:700 26px/1.25 Dongle,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:0 16px 48px;text-align:center}
+.stripe{position:fixed;left:0;right:0;height:12px;background:repeating-linear-gradient(135deg,#D7362C 0 16px,#fff 16px 32px,#1D5C40 32px 48px,#fff 48px 64px)}
+h1{margin:30px 0 0;font:400 44px/1 'Bagel Fat One',Dongle,sans-serif;color:#D7362C}
+.sub{color:#7A4A35;margin:6px 0 16px}
+img{width:100%;max-width:480px;border-radius:8px;box-shadow:0 10px 26px rgba(90,40,20,.25);background:#fff;-webkit-touch-callout:default}
+button{margin-top:18px;width:100%;max-width:480px;min-height:60px;border:0;border-radius:999px;background:#D7362C;color:#fff;font:inherit;font-size:34px;box-shadow:0 5px 0 #9E241C}
+.hint{margin-top:14px;font-size:24px;color:#7A4A35;max-width:480px}
+.err{margin-top:40px;font-size:30px;color:#7A4A35}
+</style>
+</head>
+<body>
+<div class="stripe" style="top:0"></div><div class="stripe" style="bottom:0"></div>
+<h1>Santa Photo</h1>
+<div class="sub">2026 원주삼성어린이집 크리스마스</div>
+<div id="box"></div>
+<script>
+{
+const box=document.getElementById('box');
+const m=location.hash.match(/u=([^&]+)/);let u=null;
+try{u=m&&decodeURIComponent(m[1])}catch(e){}
+const ok=u&&/^https:\/\/(litter\.catbox\.moe|files\.catbox\.moe|tmpfiles\.org)\//.test(u);
+if(!ok){box.innerHTML='<div class="err">사진 주소가 올바르지 않아요.</div>'}
+else{
+  const img=document.createElement('img');img.alt='크리스마스 네컷 사진';img.src=u;
+  img.onerror=()=>{box.innerHTML='<div class="err">사진을 불러오지 못했어요.<br>사진은 찍은 뒤 1시간까지만 받을 수 있어요.</div>'};
+  const btn=document.createElement('button');btn.type='button';btn.textContent='사진 저장하기';
+  const hint=document.createElement('div');hint.className='hint';hint.textContent='저장이 안 되면 사진을 길게 눌러 "이미지 저장"을 눌러주세요. 사진은 1시간 뒤에 사라져요.';
+  btn.onclick=async()=>{try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();const f=new File([b],'santa-photo.jpg',{type:'image/jpeg'});
+      const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='santa-photo.jpg';document.body.appendChild(a);a.click();a.remove()}
+    catch(e){hint.textContent='사진을 길게 눌러 "이미지 저장"을 눌러주세요.'}};
+  box.append(img,btn,hint);
+}
+}
+</script>
+</body>
+</html>

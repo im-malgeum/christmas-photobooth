@@ -52,6 +52,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <section class="scr on" id="s1">
 <div class="stripe" style="top:0"></div><div class="stripe" style="bottom:0"></div>
+<svg viewBox="0 0 640 110" style="width:min(70vw,560px);height:auto;margin-bottom:-18px" aria-label="2026 원주삼성어린이집"><path id="arc" d="M70 100 Q320 0 570 100" fill="none"/><text style="font-family:Dongle,Jua,sans-serif;font-weight:700" font-size="52" fill="#7A4A35" letter-spacing="2"><textPath href="#arc" startOffset="50%" text-anchor="middle">2026 원주삼성어린이집</textPath></text></svg>
 <div class="chars" id="startChars"></div>
 <h1>Santa Photo</h1>
 <p>시작을 누르면 5초마다 한 장씩, 8장을 찍어요.<br>그중에 마음에 드는 4장을 골라요!</p>
@@ -473,11 +474,12 @@ $('done').onclick=async()=>{select(null);const c=document.createElement('canvas'
   {const pcv=document.createElement('canvas');pcv.width=W;pcv.height=H;drawPen(pcv.getContext('2d'),false);x.drawImage(pcv,0,0)}finalBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));if(finalUrl)URL.revokeObjectURL(finalUrl);finalUrl=URL.createObjectURL(finalBlob);$('final').src=finalUrl;$('saved').textContent='';show('s5')};
 async function upload(blob){
   const name='santa-photo.jpg';
-  try{const f=new FormData();f.append('file',blob,name);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:f});const j=await r.json();
-    if(j&&j.data&&j.data.url)return j.data.url.replace(/^http:/,'https:').replace('tmpfiles.org/','tmpfiles.org/dl/')}catch(e){}
   try{const f=new FormData();f.append('reqtype','fileupload');f.append('time','1h');f.append('fileToUpload',blob,name);const r=await fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:f});const t=(await r.text()).trim();
     if(/^https:\/\//.test(t))return t}catch(e){}
+  try{const f=new FormData();f.append('file',blob,name);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:f});const j=await r.json();
+    if(j&&j.data&&j.data.url)return j.data.url.replace(/^http:/,'https:').replace('tmpfiles.org/','tmpfiles.org/dl/')}catch(e){}
   return null}
+function viewLink(u){return new URL('view.html',location.href).href+'#u='+encodeURIComponent(u)}
 let qrUrl=null,qrFor=null;
 async function makeQR(){const q=$('qr');$('qretry').style.display='none';$('qsub').style.display='';
   if(qrUrl&&qrFor===finalUrl){drawQR(qrUrl);return}
@@ -486,7 +488,7 @@ async function makeQR(){const q=$('qr');$('qretry').style.display='none';$('qsub
   if(!u){q.textContent='QR을 못 만들었어요';$('qmsg').innerHTML='인터넷 연결을 확인하고<br>다시 시도를 눌러 주세요';$('qsub').style.display='none';$('qretry').style.display='';return}
   qrUrl=u;qrFor=finalUrl;drawQR(u)}
 function drawQR(u){const q=$('qr');if(typeof qrcode!=='function'){q.textContent='QR 도구를 못 불러왔어요';return}
-  const g=qrcode(0,'M');g.addData(u);g.make();q.innerHTML=g.createSvgTag({cellSize:8,margin:2,scalable:true});$('qmsg').innerHTML='휴대폰 카메라로 QR코드를 찍으면<br>사진을 받을 수 있어요'}
+  const g=qrcode(0,'L');g.addData(viewLink(u));g.make();q.innerHTML=g.createSvgTag({cellSize:8,margin:2,scalable:true});$('qmsg').innerHTML='휴대폰 카메라로 QR코드를 찍으면<br>사진을 받을 수 있어요'}
 $('toQR').onclick=()=>{$('qphoto').src=finalUrl;show('s6');makeQR()};
 $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
