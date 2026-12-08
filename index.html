@@ -163,9 +163,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="stageBox"><div id="stage"><canvas id="fc" width="1200" height="1800"></canvas><canvas id="pc" width="1200" height="1800"></canvas><div id="stl"></div></div></div>
 <div class="right">
 <h2 style="margin:0">스티커랑 그림으로 꾸며요</h2><p class="hint" style="margin:-6px 0 0">안 꾸미고 바로 넘어가도 괜찮아요!</p>
-<div class="tabs" role="tablist" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <button class="tab" role="tab" aria-selected="true" data-p="ps" type="button">스티커</button>
 <button class="tab" role="tab" aria-selected="false" data-p="pp" type="button">그리기</button>
+<button class="tab" role="tab" aria-selected="false" data-p="pe" type="button">지우개</button>
 </div>
 <div class="pane on" id="ps"><div id="stk"></div><p class="hint">누르면 사진 가운데에 붙어요. 끌어서 옮기고, 초록 동그라미나 두 손가락으로 크기와 방향을 바꿔요.</p></div>
 <div class="pane" id="pp">
@@ -173,6 +174,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="lab">굵기</div><div class="chips" id="sizes"></div>
 <button class="btn" id="clrpen" type="button" style="margin-top:14px;width:100%">그림 다 지우기</button>
 <p class="hint">이 탭이 열려 있을 때 사진 위에 손가락으로 그려요.</p>
+</div>
+<div class="pane" id="pe">
+<div class="lab">지우개 크기</div>
+<div id="esz" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"></div>
+<p class="hint">이 탭이 열려 있을 때 그린 그림을 손가락으로 문질러 지워요. 사진이랑 스티커는 안 지워져요.</p>
 </div>
 <div class="bar"><button class="btn" id="undo" type="button" aria-label="되돌리기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button><button class="btn pri" id="done" type="button">다음으로</button></div>
 </div>
@@ -351,7 +357,7 @@ async function renderFrame(c,theme,photos,t1,t2){
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
 const T1='Merry Christmas',T2='2026.12.23 원주삼성어린이집';
-const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'ps',pen:'#FFFFFF',pw:14,k:1,sel:null};
+const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'ps',pen:'#FFFFFF',pw:14,ew:44,k:1,sel:null};
 let stream=null,actx=null,uid=0;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='s4')requestAnimationFrame(fitStage)}
 $('startChars').innerHTML=svgOf(200,C.rudolph)+svgOf(200,C.santa)+svgOf(200,C.snowman);
@@ -430,11 +436,15 @@ function drawSel(){renderFrame($('pv35').getContext('2d'),st.theme,placed(),T1,T
 $('backPick').onclick=()=>show('s3');
 $('toDeco2').onclick=()=>{show('s4');redraw()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.tab=b.dataset.p;document.querySelectorAll('.tab').forEach(o=>o.setAttribute('aria-selected',o===b));
-  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===st.tab));stl.style.pointerEvents=st.tab==='pp'?'none':'';select(null)});
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===st.tab));stl.style.pointerEvents=(st.tab==='pp'||st.tab==='pe')?'none':'';select(null)});
 $('stk').innerHTML=ST.map(s=>'<button type="button" data-k="'+s[0]+'" aria-label="'+s[0]+' 스티커">'+stSvg(s[0])+'</button>').join('');
 $('stk').onclick=e=>{const b=e.target.closest('button');if(b)addSticker(b.dataset.k)};
+const ESZ=[16,28,44,64,90];
+$('esz').innerHTML=ESZ.map(w=>'<button type="button" data-w="'+w+'" aria-label="지우개 크기 '+w+'" aria-pressed="'+(w===44)+'" style="width:64px;height:64px;border-radius:16px;background:var(--soft);border:3px solid transparent;display:flex;align-items:center;justify-content:center;padding:0"><span style="display:block;width:'+Math.round(10+w*0.5)+'px;height:'+Math.round(10+w*0.5)+'px;border-radius:50%;background:#fff;border:3px solid #2B2B2B"></span></button>').join('');
 const PENS=['#FFFFFF','#2B2B2B','#E03A2F','#FF7AA2','#F7A1A1','#FF9A3C','#F2C14E','#FFE45C','#8BD35B','#2E8B57','#4FC3F7','#2F6FE0','#9B6BE0','#8A5A3B','#C0C0C0','#D4AF37'];
-$('pens').innerHTML=PENS.map(c=>'<button type="button" class="pen" data-k="'+c+'" aria-pressed="'+(c===st.pen)+'" aria-label="펜 색" style="background:'+c+'"></button>').join('')+'<button type="button" class="pen" data-k="erase" aria-pressed="false" aria-label="지우개" style="background:#fff;width:auto;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:26px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"><path d="M4 16l9-9 6 6-7 7H8z" fill="#F7A1A1"/><path d="M10 10l6 6M8 20h12"/></svg>지우개</button>';
+$('pens').innerHTML=PENS.map(c=>'<button type="button" class="pen" data-k="'+c+'" aria-pressed="'+(c===st.pen)+'" aria-label="펜 색" style="background:'+c+'"></button>').join('');
+$('esz').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ew=+b.dataset.w;$('esz').querySelectorAll('button').forEach(o=>{o.setAttribute('aria-pressed',o===b);o.style.borderColor=o===b?'#D7362C':'transparent'})};
+$('esz').querySelector('[aria-pressed=true]').style.borderColor='#D7362C';
 $('pens').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pen=b.dataset.k;$('pens').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))};
 $('sizes').innerHTML=[['가늘게',7],['보통',14],['굵게',26]].map(([n,w])=>'<button type="button" class="chip" data-w="'+w+'" aria-pressed="'+(w===st.pw)+'">'+n+'</button>').join('');
 $('sizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pw=+b.dataset.w;$('sizes').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))};
@@ -453,7 +463,7 @@ function bind(s){const e=s.el;
   e.querySelector('.hd').addEventListener('pointerdown',ev=>{ev.stopPropagation();removeSticker(s)});
   e.querySelector('.hr').addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();select(s);const c=center(s),a0=Math.atan2(ev.clientY-c.y,ev.clientX-c.x),d0=Math.hypot(ev.clientX-c.x,ev.clientY-c.y),s0=s.s,r0=s.r;
     drag={pid:ev.pointerId,move(x,y){s.s=Math.max(.25,Math.min(5,s0*Math.hypot(x-c.x,y-c.y)/d0));s.r=r0+Math.atan2(y-c.y,x-c.x)-a0;place(s)}}});
-  e.addEventListener('pointerdown',ev=>{if(st.tab==='pp')return;ev.stopPropagation();select(s);stl.appendChild(e);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+  e.addEventListener('pointerdown',ev=>{if(st.tab==='pp'||st.tab==='pe')return;ev.stopPropagation();select(s);stl.appendChild(e);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
     if(pts.size===2){const [p1,p2]=[...pts.values()],d0=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),a0=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),s0=s.s,r0=s.r;
       drag={pinch:true,move(){const [q1,q2]=[...pts.values()];if(!q2)return;s.s=Math.max(.25,Math.min(5,s0*Math.hypot(q2[0]-q1[0],q2[1]-q1[1])/d0));s.r=r0+Math.atan2(q2[1]-q1[1],q2[0]-q1[0])-a0;place(s)}}}
     else{const x0=ev.clientX,y0=ev.clientY,sx=s.x,sy=s.y;drag={pid:ev.pointerId,move(x,y){s.x=sx+(x-x0)/st.k;s.y=sy+(y-y0)/st.k;place(s)}}}})}
@@ -462,7 +472,7 @@ function end(ev){pts.delete(ev.pointerId);if(drag&&(drag.pinch?pts.size<2:drag.p
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 let stroke=null;
 function loc(ev){const r=stage.getBoundingClientRect();return[(ev.clientX-r.left)/st.k,(ev.clientY-r.top)/st.k]}
-stage.addEventListener('pointerdown',ev=>{if(st.tab!=='pp'){select(null);return}stroke={c:st.pen,w:st.pw,p:[loc(ev)]};st.strokes.push(stroke);st.hist.push({t:'pen'});stage.setPointerCapture(ev.pointerId);drawPen(px,true)});
+stage.addEventListener('pointerdown',ev=>{if(st.tab!=='pp'&&st.tab!=='pe'){select(null);return}stroke=st.tab==='pe'?{c:'erase',w:st.ew,p:[loc(ev)]}:{c:st.pen,w:st.pw,p:[loc(ev)]};st.strokes.push(stroke);st.hist.push({t:'pen'});stage.setPointerCapture(ev.pointerId);drawPen(px,true)});
 stage.addEventListener('pointermove',ev=>{if(stroke){stroke.p.push(loc(ev));drawPen(px,true)}});
 stage.addEventListener('pointerup',()=>stroke=null);
 
