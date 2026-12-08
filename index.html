@@ -640,7 +640,7 @@ async function upload(blob){
   try{const f=new FormData();f.append('file',blob,name);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:f});const j=await r.json();
     if(j&&j.data&&j.data.url){const t=j.data.url.replace(/^http:/,'https:').replace('tmpfiles.org/','tmpfiles.org/dl/');if(await readable(t,n))return t}}catch(e){}
   return null}
-function viewLink(u){const [f,k]=u.split('#');return new URL('view.html',location.href).href+'#u='+encodeURIComponent(f)+'&k='+k+(PLAIN?'&p=1':'')}
+function viewLink(u){const [f,k]=u.split('#');return new URL('view.html?e=2',location.href).href+'#u='+encodeURIComponent(f)+'&k='+k+(PLAIN?'&p=1':'')}
 let qrUrl=null,qrFor=null;
 async function makeQR(){const q=$('qr');$('qretry').style.display='none';$('qsub').style.display='';
   if(qrUrl&&qrFor===finalUrl){drawQR(qrUrl);return}

@@ -33,12 +33,12 @@ const ok=u&&/^https:\/\/(litter\.catbox\.moe|files\.catbox\.moe|tmpfiles\.org)\/
 if(!ok){box.innerHTML='<div class="err">사진 주소가 올바르지 않아요.</div>'}
 else{
   const km=location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
-  const fail=()=>{box.innerHTML='<div class="err">사진을 불러오지 못했어요.<br>사진은 찍은 뒤 1시간까지만 받을 수 있어요.</div>'};
+  let step='a';const fail=()=>{box.innerHTML='<div class="err">사진을 불러오지 못했어요.<br>사진은 찍은 뒤 1시간까지만 받을 수 있어요.<br><small style="opacity:.5">('+step+')</small></div>'};
   box.innerHTML='<div class="hint">사진 불러오는 중…</div>';
   (async()=>{try{
-    if(!km)throw 0;
+    if(!km){step='k';throw 0}
     const s=atob(km[1].replace(/-/g,'+').replace(/_/g,'/'));const kk=Uint8Array.from(s,c=>c.charCodeAt(0));if(kk.length!==44)throw 0;
-    const r=await fetch(u);if(!r.ok)throw 0;const ct=await r.arrayBuffer();
+    step='f';const r=await fetch(u,{cache:'no-store'});if(!r.ok){step='f'+r.status;throw 0}const ct=await r.arrayBuffer();step='d';
     const key=await crypto.subtle.importKey('raw',kk.slice(0,32),'AES-GCM',false,['decrypt']);
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:kk.slice(32)},key,ct);
     const b=new Blob([pt],{type:'image/jpeg'}),url=URL.createObjectURL(b);
@@ -51,7 +51,7 @@ else{
         const a=document.createElement('a');a.href=url;a.download='santa-photo.jpg';document.body.appendChild(a);a.click();a.remove()}
       catch(e){hint.textContent='사진을 길게 눌러 "이미지 저장"을 눌러주세요.'}};
     box.innerHTML='';box.append(img,btn,hint);
-  }catch(e){fail()}})();
+  }catch(e){if(step==='f')step='f:'+(e&&e.message||e);fail()}})();
 }
 }
 </script>
