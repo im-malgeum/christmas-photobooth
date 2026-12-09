@@ -46,6 +46,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s1 .chars svg{width:min(26vh,200px);height:auto}
 #s1 h1{margin:0;font-family:'Bagel Fat One','Dongle',sans-serif;font-weight:400;font-size:clamp(48px,9vh,88px);line-height:1;color:var(--red);text-shadow:0 5px 0 #fff,0 7px 0 rgba(150,60,40,.18)}
 #s1 p{margin:0;font-size:32px;color:#7A4A35}
+#closed{position:fixed;inset:0;z-index:100;background:var(--bg,#FBF3EC);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#5A3A22}
+#closed h2{font-size:clamp(28px,5vw,48px);margin:10px 0;color:#D7362C}#closed p{font-size:clamp(18px,3vw,26px);margin:6px 0}
 #stats{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50}
 #stats[hidden]{display:none}
 #stats .sbox{background:#fff;border-radius:24px;padding:26px 34px;display:flex;flex-direction:column;gap:14px;align-items:center;font-size:26px;color:#5A3A22;min-width:300px}
@@ -498,6 +500,8 @@ function shutter(){if(!actx)return;const n=actx.sampleRate*.12,b=actx.createBuff
 /* ---------- shooting ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TEST=/[?&]test=1/.test(location.search);
+const CLOSE_AT=Date.UTC(2026,11,31,15,0); // 2027-01-01 00:00 KST
+if(!TEST&&Date.now()>=CLOSE_AT){const d=document.createElement('div');d.id='closed';d.innerHTML='<div><div style="font-size:72px">🎄</div><h2>올해 크리스마스 포토부스는<br>끝났어요</h2><p>함께해 주셔서 고마워요!</p><p id="closedContact"></p></div>';document.body.appendChild(d)}
 $('go').onclick=async()=>{bump('start');
   if(TEST){st.sec=0;startDemo();return}
   try{if(!document.fullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
