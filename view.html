@@ -51,6 +51,7 @@ else{
         const a=document.createElement('a');a.href=url;a.download='santa-photo.jpg';document.body.appendChild(a);a.click();a.remove()}
       catch(e){hint.textContent='사진을 길게 눌러 "이미지 저장"을 눌러주세요.'}};
     box.innerHTML='';box.append(img,btn,hint);
+    try{if(!/[#&]t=1/.test(location.hash)){const key='pbGot:'+u;if(!localStorage.getItem(key)){localStorage.setItem(key,'1');fetch('https://api.counterapi.dev/v1/wonju-santa-photobooth-2026/'+(/[#&]p=1/.test(location.hash)?'plain':'wonju')+'-got/up',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}).catch(()=>{})}}}catch(e){}
   }catch(e){if(step==='f')step='f:'+(e&&e.message||e);fail()}})();
 }
 }

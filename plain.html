@@ -46,6 +46,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #s1 .chars svg{width:min(26vh,200px);height:auto}
 #s1 h1{margin:0;font-family:'Bagel Fat One','Dongle',sans-serif;font-weight:400;font-size:clamp(48px,9vh,88px);line-height:1;color:var(--red);text-shadow:0 5px 0 #fff,0 7px 0 rgba(150,60,40,.18)}
 #s1 p{margin:0;font-size:32px;color:#7A4A35}
+#stats{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50}
+#stats[hidden]{display:none}
+#stats .sbox{background:#fff;border-radius:24px;padding:26px 34px;display:flex;flex-direction:column;gap:14px;align-items:center;font-size:26px;color:#5A3A22;min-width:300px}
+#statsBody{display:grid;grid-template-columns:auto auto;gap:6px 24px;font-size:24px}
+#statsBody span:nth-child(2n){text-align:right;font-weight:700}
+#s1 #stats .btn{animation:none;font-size:24px;min-height:56px}
 .timer{display:flex;gap:10px;align-items:center;font-size:29px}
 .timer button{min-width:70px;min-height:52px;border-radius:999px;background:#fff;border:3px solid var(--line);font-size:32px}
 .timer button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:#fff}
@@ -60,6 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <h1>Santa Photo</h1>
 <p>시작을 누르면 5초마다 한 장씩, 8장을 찍어요.<br>그중에 마음에 드는 4장을 골라요!</p>
 <button class="btn pri" id="go" type="button">시작하기</button>
+<div id="stats" hidden><div class="sbox"><b>포토부스 기록</b><div id="statsBody"></div><button type="button" class="btn pri" id="statsClose">닫기</button></div></div>
 <div id="err"></div>
 </section>
 
@@ -474,6 +481,9 @@ const $=id=>document.getElementById(id);
 const LW=()=>1200,LH=()=>st.layout==='strip'?3600:1800;
 const T1='Merry Christmas',DEF_DATE='2026.12.23';let T2;
 const PLAIN=window.PB_PLAIN===true;
+const CNT_NS='wonju-santa-photobooth-2026',CNT_V=PLAIN?'plain':'wonju';
+function bump(k){if(TEST)return;try{const o=JSON.parse(localStorage.getItem('pbStats')||'{}');o[k]=(o[k]||0)+1;localStorage.setItem('pbStats',JSON.stringify(o))}catch(e){}}
+function bumpOnline(n){if(TEST)return;try{fetch('https://api.counterapi.dev/v1/'+CNT_NS+'/'+CNT_V+'-'+n+'/up',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}).catch(()=>{})}catch(e){}}
 function setDate(d){T2=PLAIN?'':(d||'').trim()+' 원주삼성어린이집'}
 setDate(DEF_DATE);
 const st={sec:5,shots:[],picked:[],order:[0,1,2,3],theme:'santa',stickers:[],strokes:[],hist:[],tab:'ps',layout:'grid',pen:'#FFFFFF',pw:14,ew:44,k:1,sel:null};
@@ -488,7 +498,7 @@ function shutter(){if(!actx)return;const n=actx.sampleRate*.12,b=actx.createBuff
 /* ---------- shooting ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TEST=/[?&]test=1/.test(location.search);
-$('go').onclick=async()=>{
+$('go').onclick=async()=>{bump('start');
   if(TEST){st.sec=0;startDemo();return}
   try{if(!document.fullscreenElement&&!matchMedia('(display-mode: fullscreen)').matches&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
@@ -576,6 +586,14 @@ async function buildThumbs(lay){if(thumbBusy[lay])return thumbBusy[lay];return t
 function showThumb(k){const im=document.querySelector('img[data-th="'+k+'"]');if(im&&thumbs[st.layout][k]){im.src=thumbs[st.layout][k];im.style.aspectRatio=st.layout==='strip'?'1/3':'2/3'}}
 function showThumbs(){Object.keys(THEMES).forEach(showThumb);if(!Object.keys(thumbs[st.layout]).length)buildThumbs(st.layout)}
 buildThumbs('grid');
+(()=>{const h=document.querySelector('#s1 h1');let t;const st=()=>{clearTimeout(t);t=setTimeout(openStats,1500)},en=()=>clearTimeout(t);
+  h.addEventListener('pointerdown',st);['pointerup','pointerleave','pointercancel'].forEach(e=>h.addEventListener(e,en));h.addEventListener('contextmenu',e=>e.preventDefault());h.style.userSelect='none';h.style.webkitUserSelect='none'})();
+async function openStats(){let o={};try{o=JSON.parse(localStorage.getItem('pbStats')||'{}')}catch(e){}
+  const row=(a,b)=>'<span>'+a+'</span><span>'+b+'</span>';
+  const body=$('statsBody');body.innerHTML=row('이 기기에서 시작',(o.start||0)+'번')+row('사진 완성',(o.done||0)+'장')+row('QR 만듦',(o.qr||0)+'번')+row('QR 만듦 (전체 기기)','…')+row('학부모가 받음 (전체)','…');$('stats').hidden=false;
+  const get=async n=>{try{const r=await fetch('https://api.counterapi.dev/v1/'+CNT_NS+'/'+CNT_V+'-'+n+'/',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!r.ok)return r.status===404?0:'-';const j=await r.json();return j.count??j.value??'-'}catch(e){return '-'}};
+  const [a,b]=await Promise.all([get('qr'),get('got')]);const sp=body.querySelectorAll('span');sp[7].textContent=a+(a==='-'?'':'번');sp[9].textContent=b+(b==='-'?'':'명')}
+$('statsClose').onclick=()=>{$('stats').hidden=true};
 let dT;$('dateIn').addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9.]/g,'');if(v!==e.target.value)e.target.value=v;setDate(v);clearTimeout(dT);dT=setTimeout(redraw,150)});
 $('frames').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.k;$('frames').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));drawSel()};
 $('shuffle2').onclick=()=>{shuffle();drawSel()};
@@ -642,7 +660,7 @@ async function upload(blob){
   try{const f=new FormData();f.append('file',blob,name);const r=await fetch('https://tmpfiles.org/api/v1/upload',{method:'POST',body:f});const j=await r.json();
     if(j&&j.data&&j.data.url){const t=j.data.url.replace(/^http:/,'https:').replace('tmpfiles.org/','tmpfiles.org/dl/');if(await readable(t,n))return t}}catch(e){}
   return null}
-function viewLink(u){const [f,k]=u.split('#');return new URL('view.html?e=2',location.href).href+'#u='+encodeURIComponent(f)+'&k='+k+(PLAIN?'&p=1':'')}
+function viewLink(u){const [f,k]=u.split('#');return new URL('view.html?e=2',location.href).href+'#u='+encodeURIComponent(f)+'&k='+k+(PLAIN?'&p=1':'')+(TEST?'&t=1':'')}
 let qrUrl=null,qrFor=null;
 async function makeQR(){const q=$('qr');$('qretry').style.display='none';$('qsub').style.display='';
   if(qrUrl&&qrFor===finalUrl){drawQR(qrUrl);return}
@@ -650,10 +668,10 @@ async function makeQR(){const q=$('qr');$('qretry').style.display='none';$('qsub
   let enc=null;try{enc=await encrypt(finalBlob)}catch(e){}
   const up=enc?await upload(enc.blob):null;const u=up?up+'#'+enc.k:null;
   if(!u){q.textContent='QR을 못 만들었어요';$('qmsg').innerHTML='인터넷 연결을 확인하고<br>다시 시도를 눌러 주세요';$('qsub').style.display='none';$('qretry').style.display='';return}
-  qrUrl=u;qrFor=finalUrl;drawQR(u)}
+  qrUrl=u;qrFor=finalUrl;bump('qr');bumpOnline('qr');drawQR(u)}
 function drawQR(u){const q=$('qr');if(typeof qrcode!=='function'){q.textContent='QR 도구를 못 불러왔어요';return}
   const g=qrcode(0,'L');g.addData(viewLink(u));if(/[?&]test=1/.test(location.search))window.__lastLink=viewLink(u);g.make();q.innerHTML=g.createSvgTag({cellSize:8,margin:2,scalable:true});$('qmsg').innerHTML='휴대폰 카메라로 QR코드를 찍으면<br>사진을 받을 수 있어요'}
-$('toQR').onclick=()=>{$('qphoto').src=finalUrl;show('s6');makeQR()};
+$('toQR').onclick=()=>{bump('done');$('qphoto').src=finalUrl;show('s6');makeQR()};
 $('qretry').onclick=makeQR;
 $('qback').onclick=()=>goHome();
 
